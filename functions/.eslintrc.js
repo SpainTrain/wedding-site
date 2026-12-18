@@ -27,6 +27,12 @@ module.exports = {
     "import",
     'prettier'
   ],
+  overrides: [
+    {
+      files: ["test/**/*.ts"],
+      env: { jest: true },
+    },
+  ],
   rules: {
     "import/no-unresolved": 0,
     "prettier/prettier": "error"
