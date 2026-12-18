@@ -15,8 +15,8 @@ const mockAdd = jest.fn()
 const mockCollection = jest.fn((name: string) => ({ add: mockAdd, name }))
 const mockFirestore = jest.fn(() => ({ collection: mockCollection }))
 
-jest.mock('firebase-admin', () => ({
-  firestore: () => mockFirestore(),
+jest.mock('firebase-admin/firestore', () => ({
+  getFirestore: () => mockFirestore(),
 }))
 
 jest.mock('firebase-functions', () => ({
