@@ -1,7 +1,7 @@
 import { sendSignInLinkToEmail } from 'firebase/auth'
 
 import { AppUser, Claims } from '../auth/authSchemas'
-import { useEmailSignInLink } from '../auth/guestLoginHooks'
+import { useEmailSignInLink as signInHook } from '../auth/guestLoginHooks'
 
 jest.mock('../config', () => ({
   getFirebase: jest.fn(() => ({ auth: { currentUser: null } })),
@@ -73,7 +73,7 @@ describe('EmailSignInError defaults via useEmailSignInLink', () => {
 
   const run = async (rejection: unknown) => {
     ;(sendSignInLinkToEmail as jest.Mock).mockRejectedValueOnce(rejection)
-    const { emailSignInLink } = useEmailSignInLink()
+    const { emailSignInLink } = signInHook()
     await emailSignInLink('a@b.co')
     // setters: [isEmailSent, error]
     return setters[1]
@@ -99,7 +99,7 @@ describe('EmailSignInError defaults via useEmailSignInLink', () => {
 
   it('sets isEmailSent on success', async () => {
     ;(sendSignInLinkToEmail as jest.Mock).mockResolvedValueOnce(undefined)
-    const { emailSignInLink } = useEmailSignInLink()
+    const { emailSignInLink } = signInHook()
     await emailSignInLink('a@b.co')
     expect(setters[0]).toHaveBeenCalledWith(true)
   })
