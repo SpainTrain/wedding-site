@@ -4,8 +4,8 @@ import {
   Button,
   ButtonProps,
   ListItemIcon,
+  Menu,
   MenuItem,
-  MenuList,
 } from '@mui/material'
 import { useForkRef } from '@mui/material/utils'
 import {
@@ -13,7 +13,6 @@ import {
   Group as GroupIcon,
   GroupRemove as GroupRemoveIcon,
 } from '@mui/icons-material'
-import { GridMenu } from '@mui/x-data-grid-pro'
 
 // Grouping types and support context
 const GridGroupingTypes = z.enum(['Ungrouped', 'ByInvitee'])
@@ -40,8 +39,8 @@ export const useGridGroupingSelector = (): GridGroupingContextItems & {
   }
 }
 
-// Custom Toolbar Tool
-// Cribbed from https://github.com/mui/mui-x/blob/4f0a1a15432f1f25eb43c88101657d952f12ff0b/packages/grid/x-data-grid/src/components/toolbar/GridToolbarDensitySelector.tsx
+// Custom toolbar button. Modeled on the grid's own toolbar buttons, but uses a
+// plain MUI Menu rather than the grid's semi-internal GridMenu.
 export const GridToolbarGroupingSelector = React.forwardRef<
   HTMLButtonElement,
   ButtonProps
@@ -83,32 +82,30 @@ export const GridToolbarGroupingSelector = React.forwardRef<
       >
         {'Grouping'}
       </Button>
-      <GridMenu
+      <Menu
         open={open}
-        target={buttonRef.current}
-        onClickAway={handleGroupingSelectorClose}
+        anchorEl={buttonRef.current}
+        onClose={handleGroupingSelectorClose}
       >
-        <MenuList>
-          <MenuItem
-            onClick={() => handleGroupingSelectorUpdate('Ungrouped')}
-            selected={selectedGridGrouping === GridGroupingTypes.enum.Ungrouped}
-          >
-            <ListItemIcon>
-              <GroupRemoveIcon />
-            </ListItemIcon>
-            {'Ungrouped'}
-          </MenuItem>
-          <MenuItem
-            onClick={() => handleGroupingSelectorUpdate('ByInvitee')}
-            selected={selectedGridGrouping === GridGroupingTypes.enum.ByInvitee}
-          >
-            <ListItemIcon>
-              <AccountTreeIcon />
-            </ListItemIcon>
-            {'Group By Invitee'}
-          </MenuItem>
-        </MenuList>
-      </GridMenu>
+        <MenuItem
+          onClick={() => handleGroupingSelectorUpdate('Ungrouped')}
+          selected={selectedGridGrouping === GridGroupingTypes.enum.Ungrouped}
+        >
+          <ListItemIcon>
+            <GroupRemoveIcon />
+          </ListItemIcon>
+          {'Ungrouped'}
+        </MenuItem>
+        <MenuItem
+          onClick={() => handleGroupingSelectorUpdate('ByInvitee')}
+          selected={selectedGridGrouping === GridGroupingTypes.enum.ByInvitee}
+        >
+          <ListItemIcon>
+            <AccountTreeIcon />
+          </ListItemIcon>
+          {'Group By Invitee'}
+        </MenuItem>
+      </Menu>
     </>
   )
 })
