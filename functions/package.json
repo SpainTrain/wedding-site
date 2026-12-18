@@ -15,7 +15,7 @@
   },
   "main": "lib/index.js",
   "dependencies": {
-    "@types/node": "17.0.10",
+    "@types/node": "17.0.45",
     "common-tags": "1.8.2",
     "firebase-admin": "11.0.0",
     "firebase-functions": "4.8.0",
