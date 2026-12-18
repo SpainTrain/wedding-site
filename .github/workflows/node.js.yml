@@ -57,6 +57,17 @@ jobs:
       # Boot the production build in headless Chromium (hermetic: no network)
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run test:smoke
+      # Authenticated pages against the Firebase emulators (auth, firestore,
+      # storage; hermetic: no network): production build, then `next dev`
+      - run: npm run test:e2e
+      - name: Upload Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-test-results
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
       # functions/ deploys on Node 22 (firebase-admin 14 requires >=22)
       - name: Use Node.js 22.x for functions
         uses: actions/setup-node@v7
