@@ -1,5 +1,8 @@
 import { once } from 'lodash'
-import * as functions from 'firebase-functions/v1'
+import type {
+  FirestoreEvent,
+  QueryDocumentSnapshot,
+} from 'firebase-functions/v2/firestore'
 import { initializeApp } from 'firebase-admin/app'
 import { getFirestore, FieldValue } from 'firebase-admin/firestore'
 import { eventsCollName } from './collections'
@@ -13,10 +16,16 @@ const getDB = once(() => {
   }
 })
 
+// Eventarc delivers at least once, so this must stay idempotent: the update is
+// an arrayUnion of event ids, which is a set-union (re-running is a no-op).
 export const handleCreateGuest = async (
-  newGuestSnapshot: functions.firestore.QueryDocumentSnapshot
-  //   context: functions.EventContext
+  event: FirestoreEvent<QueryDocumentSnapshot | undefined, { guestId: string }>
 ) => {
+  const newGuestSnapshot = event.data
+  if (!newGuestSnapshot) {
+    console.warn('onCreateGuest received an event with no snapshot')
+    return
+  }
   const db = getDB()
   const eventsSnapshot = await db
     .collection(eventsCollName)
