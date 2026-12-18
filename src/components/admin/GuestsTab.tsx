@@ -1,20 +1,22 @@
 import { z } from 'zod'
-import { keyBy, identity, countBy, isEmpty, map } from 'lodash'
-import React, { useCallback, useMemo } from 'react'
+import { keyBy, identity, countBy, isEmpty, map, omit, pick } from 'lodash'
+import React, { useCallback, useMemo, useState } from 'react'
 
 import {
-  DataGridPro,
+  DataGrid,
   GridActionsCellItem,
   GridColDef,
+  GridColumnVisibilityModel,
   GridRowParams,
+  GridSortModel,
   GridToolbarColumnsButton,
   GridToolbarContainer,
   GridToolbarDensitySelector,
   GridToolbarExport,
   GridToolbarFilterButton,
   useGridApiRef,
-} from '@mui/x-data-grid-pro'
-import { Box } from '@mui/material'
+} from '@mui/x-data-grid'
+import { Alert, Box } from '@mui/material'
 import {
   AddCircleOutline as AddIcon,
   Delete as DeleteIcon,
@@ -30,7 +32,10 @@ import {
 
 import { AdminAlert, useAdminAlert } from './AdminAlert'
 import { useUpdateGuestTableRecord } from './firebase-hooks'
-import { useHandleRowEditCommit } from './handleRowEditCommitHook'
+import {
+  columnsEditableFields,
+  useProcessRowUpdate,
+} from './useProcessRowUpdate'
 import { AddGuestDialog, useAddGuestDialog } from './AddGuestFormDialog'
 import {
   ConfirmRemoveGuestDialog,
@@ -40,6 +45,16 @@ import {
   GridToolbarGroupingSelector,
   useGridGroupingSelector,
 } from './GridToolbarGroupingSelector'
+import {
+  GROUP_HEADER_CLASS,
+  GroupableRow,
+  GroupHeaderCell,
+  GroupHeaderRow,
+  isGroupHeaderRow,
+  UNKNOWN_INVITEE_NAME,
+  useGuestGrouping,
+  withGroupHeaderSpan,
+} from './grouping'
 
 type InviteeRecordType = z.infer<typeof InviteeRecord>
 const GuestGridRow = GuestRecord.extend({
@@ -47,16 +62,37 @@ const GuestGridRow = GuestRecord.extend({
   inviteeRsvp: InviteeRecord.shape.overallRsvp,
 })
 type GuestGridRowType = z.infer<typeof GuestGridRow>
+type GuestGridRowOrHeader = GuestGridRowType | GroupHeaderRow
 
-const CustomToolbar = () => (
-  <GridToolbarContainer>
-    <GridToolbarColumnsButton />
-    <GridToolbarFilterButton />
-    <GridToolbarDensitySelector />
-    <GridToolbarExport />
-    <GridToolbarGroupingSelector />
-  </GridToolbarContainer>
-)
+declare module '@mui/x-data-grid' {
+  interface ToolbarPropsOverrides {
+    /** When set, CSV export / print uses exactly these row ids (grouped mode) */
+    exportRowIds?: ReadonlyArray<string>
+  }
+}
+
+const CustomToolbar = ({
+  exportRowIds,
+}: {
+  exportRowIds?: ReadonlyArray<string>
+}) => {
+  const exportOptions =
+    exportRowIds === undefined
+      ? {}
+      : { getRowsToExport: () => [...exportRowIds] }
+  return (
+    <GridToolbarContainer>
+      <GridToolbarColumnsButton />
+      <GridToolbarFilterButton />
+      <GridToolbarDensitySelector />
+      <GridToolbarExport
+        csvOptions={exportOptions}
+        printOptions={exportOptions}
+      />
+      <GridToolbarGroupingSelector />
+    </GridToolbarContainer>
+  )
+}
 
 interface GuestsTabProps {
   guestRecords: ReadonlyArray<z.infer<typeof GuestRecord>>
@@ -95,7 +131,7 @@ export const GuestsTab = ({
     () =>
       map(guestRecords, (g) => ({
         ...g,
-        inviteeName: inviteesById[g.inviteeId]?.name ?? 'UNKNOWN (ERROR)',
+        inviteeName: inviteesById[g.inviteeId]?.name ?? UNKNOWN_INVITEE_NAME,
         inviteeRsvp: inviteesById[g.inviteeId]?.overallRsvp ?? 'No Response',
       })),
     [guestRecords, inviteesById]
@@ -141,14 +177,35 @@ export const GuestsTab = ({
     isConfirmRemoveGuestDialogOpen,
   } = useConfirmRemoveGuestDialog()
 
-  // Data grid fuckery
-  const apiRef = useGridApiRef()
-  const handleRowEditCommit = useHandleRowEditCommit({
-    apiRef,
-    setAlertData,
-    parser: identity,
-    updater: updateGuestTableRecord,
+  // Grouping (replaces the Pro-only tree data)
+  const [sortModel, setSortModel] = useState<GridSortModel>([])
+  const grouping = useGuestGrouping<GuestGridRowType & GroupableRow>({
+    rows: guestGridRows,
+    mode: selectedGridGrouping,
+    sortModel,
   })
+
+  // Column visibility: the user's choices, plus what grouping forces
+  const [userColumnVisibility, setUserColumnVisibility] =
+    useState<GridColumnVisibilityModel>({ id: false })
+  const columnVisibilityModel = useMemo(
+    () => ({ ...userColumnVisibility, ...grouping.columnVisibilityModel }),
+    [userColumnVisibility, grouping.columnVisibilityModel]
+  )
+  const handleColumnVisibilityModelChange = useCallback(
+    (model: GridColumnVisibilityModel) => {
+      // keep the invitee column's own state while grouping hides it
+      setUserColumnVisibility(
+        grouping.isGrouped
+          ? {
+              ...omit(model, 'inviteeName'),
+              ...pick(userColumnVisibility, 'inviteeName'),
+            }
+          : model
+      )
+    },
+    [grouping.isGrouped, userColumnVisibility]
+  )
 
   // __HANDLERS__
   const handleAddGuest = useCallback(
@@ -166,9 +223,9 @@ export const GuestsTab = ({
   )
 
   // COLUMN DEFS
-  const guestColumns: GridColDef[] = useMemo(
+  const guestColumns: GridColDef<GuestGridRowOrHeader>[] = useMemo(
     () => [
-      { field: 'id', hide: true },
+      { field: 'id' },
       {
         field: 'firstName',
         headerName: 'First Name',
@@ -187,7 +244,6 @@ export const GuestsTab = ({
         field: 'inviteeName',
         headerName: 'Invitee',
         width: 200,
-        hide: selectedGridGrouping === 'ByInvitee', // TODO move to col viz mdl
       },
       {
         field: 'inviteeRsvp',
@@ -214,16 +270,23 @@ export const GuestsTab = ({
         field: 'actions',
         type: 'actions',
         width: 80,
-        getActions: (params: GridRowParams<GuestGridRowType>) =>
-          isEmpty(params.row)
+        getActions: (params: GridRowParams<GuestGridRowOrHeader>) =>
+          isEmpty(params.row) || isGroupHeaderRow(params.row)
             ? []
             : isGuestAlsoInvitee(params.row)
             ? [
                 <GridActionsCellItem
                   key="add"
-                  icon={<AddIcon />}
+                  icon={
+                    <AddIcon
+                      color={
+                        inviteeHasMaxGuests(params.row.inviteeId)
+                          ? 'disabled'
+                          : 'success'
+                      }
+                    />
+                  }
                   label="Add Guest"
-                  color="success"
                   onClick={handleAddGuest({
                     inviteeId: params.row.inviteeId,
                     inviteeName: params.row.inviteeName,
@@ -242,9 +305,8 @@ export const GuestsTab = ({
             : [
                 <GridActionsCellItem
                   key="delete"
-                  icon={<DeleteIcon />}
+                  icon={<DeleteIcon color="error" />}
                   label="Remove Guest"
-                  color="error"
                   onClick={handleRemoveGuest({
                     guestId: params.id as string,
                     guestFirstName: params.row.firstName,
@@ -262,42 +324,73 @@ export const GuestsTab = ({
               ],
       },
     ],
-    [
-      handleAddGuest,
-      handleRemoveGuest,
-      inviteeHasMaxGuests,
-      isGuestAlsoInvitee,
-      selectedGridGrouping,
-    ]
+    [handleAddGuest, handleRemoveGuest, inviteeHasMaxGuests, isGuestAlsoInvitee]
   )
+
+  // Group header rows span the whole row, starting at the first visible column
+  const guestColumnsWithGroupHeader = useMemo(() => {
+    const visible = guestColumns.filter(
+      (c) => columnVisibilityModel[c.field] !== false
+    )
+    return guestColumns.map((c) =>
+      grouping.isGrouped && c.field === visible[0]?.field
+        ? withGroupHeaderSpan(c, visible.length, (row) => (
+            <GroupHeaderCell row={row} onToggle={grouping.toggleGroup} />
+          ))
+        : c
+    )
+  }, [
+    guestColumns,
+    columnVisibilityModel,
+    grouping.isGrouped,
+    grouping.toggleGroup,
+  ])
+
+  const apiRef = useGridApiRef()
+  const editableFields = useMemo(
+    () => columnsEditableFields(guestColumns),
+    [guestColumns]
+  )
+  const { processRowUpdate, onProcessRowUpdateError } = useProcessRowUpdate({
+    apiRef,
+    setAlertData,
+    editableFields,
+    parser: identity,
+    updater: updateGuestTableRecord,
+  })
 
   return (
     <GridGroupingContextProvider
       value={{ selectedGridGrouping, setSelectedGridGrouping }}
     >
-      <Box sx={{ height: '87vh' }}>
-        <DataGridPro
+      <Box
+        sx={{
+          height: '87vh',
+          [`& .${GROUP_HEADER_CLASS}`]: { bgcolor: 'action.hover' },
+        }}
+      >
+        {error ? <Alert severity="error">{error}</Alert> : null}
+        <DataGrid
           apiRef={apiRef}
           loading={loading}
           density="compact"
           editMode="row"
-          error={error}
-          rows={guestGridRows}
-          columns={guestColumns}
-          pagination={false}
-          onRowEditCommit={handleRowEditCommit}
-          components={{
-            Toolbar: CustomToolbar,
-          }}
-          treeData={selectedGridGrouping === 'ByInvitee'}
-          getTreeDataPath={(row: unknown) => {
-            const guestRow = GuestGridRow.parse(row)
-
-            return [
-              guestRow.inviteeName,
-              `${guestRow.firstName} ${guestRow.lastName}`,
-            ]
-          }}
+          rows={grouping.rows as GuestGridRowOrHeader[]}
+          columns={guestColumnsWithGroupHeader}
+          showToolbar
+          slots={{ toolbar: CustomToolbar }}
+          slotProps={{ toolbar: { exportRowIds: grouping.exportRowIds } }}
+          pageSizeOptions={[25, 50, 100]}
+          initialState={{ pagination: { paginationModel: { pageSize: 100 } } }}
+          columnVisibilityModel={columnVisibilityModel}
+          onColumnVisibilityModelChange={handleColumnVisibilityModelChange}
+          sortingMode={grouping.isGrouped ? 'server' : 'client'}
+          sortModel={sortModel}
+          onSortModelChange={setSortModel}
+          isCellEditable={(params) => !isGroupHeaderRow(params.row)}
+          getRowClassName={grouping.getRowClassName}
+          processRowUpdate={processRowUpdate}
+          onProcessRowUpdateError={onProcessRowUpdateError}
         />
         <AdminAlert adminAlertData={alertData} onClose={handleCloseAlert} />
       </Box>
