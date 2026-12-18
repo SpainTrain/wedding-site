@@ -4,7 +4,6 @@ import { AppProps } from 'next/app'
 
 import { ThemeProvider } from '@mui/material/styles'
 import CssBaseline from '@mui/material/CssBaseline'
-import { LicenseInfo } from '@mui/x-data-grid-pro'
 
 import { CacheProvider, EmotionCache } from '@emotion/react'
 import { Provider, ErrorBoundary } from '@rollbar/react'
@@ -15,11 +14,6 @@ import createEmotionCache from '../src/createEmotionCache'
 import { AuthUserProvider } from '../src/auth/useAuth'
 import { useIsValidBrowser } from '../src/isValidBrowser'
 import { Box } from '@mui/material'
-
-// Apply license
-LicenseInfo.setLicenseKey(
-  '73bf20c199499127b3d41da8bb79fc83T1JERVI6MzczMDIsRVhQSVJZPTE2NzU2NDU4ODQwMDAsS0VZVkVSU0lPTj0x'
-)
 
 // Rollbar!
 const rollbarConfig = {

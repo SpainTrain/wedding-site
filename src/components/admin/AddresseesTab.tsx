@@ -3,7 +3,7 @@ import { identity } from 'lodash'
 import React from 'react'
 
 import {
-  DataGridPro,
+  DataGrid,
   GridColDef,
   GridToolbarColumnsButton,
   GridToolbarContainer,
@@ -11,14 +11,17 @@ import {
   GridToolbarExport,
   GridToolbarFilterButton,
   useGridApiRef,
-} from '@mui/x-data-grid-pro'
-import { Box } from '@mui/material'
+} from '@mui/x-data-grid'
+import { Alert, Box } from '@mui/material'
 // import { Add as AddIcon } from '@mui/icons-material'
 
 import { InviteeRecord } from '../../../functions/src/schemas'
 import { AdminAlert, useAdminAlert } from './AdminAlert'
 import { useUpdateInviteeTableRecord } from './firebase-hooks'
-import { useHandleRowEditCommit } from './handleRowEditCommitHook'
+import {
+  columnsEditableFields,
+  useProcessRowUpdate,
+} from './useProcessRowUpdate'
 
 const CustomToolbar = () => (
   <GridToolbarContainer>
@@ -46,38 +49,43 @@ export const AddresseesTab = ({
   // Firebase update hook
   const updateInviteeTableRecord = useUpdateInviteeTableRecord()
 
-  // Data grid fuckery
-  const apiRef = useGridApiRef()
-  const handleRowEditCommit = useHandleRowEditCommit({
-    apiRef,
-    setAlertData,
-    parser: identity,
-    updater: updateInviteeTableRecord,
-  })
-
   // COLUMN DEFS
   const addresseeColumns: GridColDef[] = [
-    { field: 'id', hide: true },
+    { field: 'id' },
     { field: 'name', headerName: 'Name', width: 240, editable: true },
     { field: 'addressee', headerName: 'Addressee', width: 480, editable: true },
     { field: 'saveTheDateSent', headerName: 'STD Sent', type: 'boolean' },
   ]
 
+  const apiRef = useGridApiRef()
+  const editableFields = columnsEditableFields(addresseeColumns)
+  const { processRowUpdate, onProcessRowUpdateError } = useProcessRowUpdate({
+    apiRef,
+    setAlertData,
+    editableFields,
+    parser: identity,
+    updater: updateInviteeTableRecord,
+  })
+
   return (
     <Box sx={{ height: '87vh' }}>
-      <DataGridPro
+      {error ? <Alert severity="error">{error}</Alert> : null}
+      <DataGrid
         apiRef={apiRef}
         loading={loading}
         density="compact"
         editMode="row"
-        error={error}
         rows={inviteeRecords}
         columns={addresseeColumns}
-        pagination={false}
-        onRowEditCommit={handleRowEditCommit}
-        components={{
-          Toolbar: CustomToolbar,
+        showToolbar
+        slots={{ toolbar: CustomToolbar }}
+        pageSizeOptions={[25, 50, 100]}
+        initialState={{
+          columns: { columnVisibilityModel: { id: false } },
+          pagination: { paginationModel: { pageSize: 100 } },
         }}
+        processRowUpdate={processRowUpdate}
+        onProcessRowUpdateError={onProcessRowUpdateError}
       />
       <AdminAlert adminAlertData={alertData} onClose={handleCloseAlert} />
     </Box>

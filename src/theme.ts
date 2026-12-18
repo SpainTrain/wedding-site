@@ -1,6 +1,6 @@
 import { createTheme, responsiveFontSizes } from '@mui/material/styles'
 import { red } from '@mui/material/colors'
-import type {} from '@mui/x-data-grid-pro/themeAugmentation'
+import type {} from '@mui/x-data-grid/themeAugmentation'
 
 // Create a theme instance.
 export const theme = responsiveFontSizes(

@@ -1,4 +1,8 @@
 import '@testing-library/jest-dom'
+import { TextDecoder, TextEncoder } from 'util'
+
+// jsdom lacks these; MUI X (and its dependencies) use them at import time
+Object.assign(globalThis, { TextDecoder, TextEncoder })
 
 // src/config.ts parses these at import time (via src/index.ts). Fake values.
 process.env.NEXT_PUBLIC_FIREBASE_USE_EMULATOR = 'false'
