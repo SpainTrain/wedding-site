@@ -8,7 +8,7 @@ import {
   getRowByText,
   renderTab,
   startRowEdit,
-} from './gridHelpers'
+} from '../../../test-utils/gridHelpers'
 
 const mockUpdateInvitee = jest.fn()
 jest.mock('../firebase-hooks', () => ({

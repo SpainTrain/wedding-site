@@ -23,7 +23,7 @@ import {
   selectGrouping,
   startRowEdit,
   toggleGroup,
-} from './gridHelpers'
+} from '../../../test-utils/gridHelpers'
 
 const mockUpdateGuest = jest.fn()
 const mockRemoveGuest = jest.fn()
