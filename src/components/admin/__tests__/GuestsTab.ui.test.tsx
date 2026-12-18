@@ -68,9 +68,7 @@ describe('GuestsTab', () => {
       ]) {
         expect(headers).toContain(h)
       }
-      expect(
-        screen.queryByRole('columnheader', { name: /^id$/i })
-      ).not.toBeInTheDocument()
+      expect(columnHeaderNames()).not.toContain('id')
 
       for (const g of guests) {
         expect(screen.getByText(g.email)).toBeInTheDocument()
@@ -140,9 +138,7 @@ describe('GuestsTab', () => {
       expect(screen.queryByText(/Empty Household/)).not.toBeInTheDocument()
 
       // the per-row invitee column is gone
-      expect(
-        screen.queryByRole('columnheader', { name: /^Invitee$/ })
-      ).not.toBeInTheDocument()
+      expect(columnHeaderNames()).not.toContain('Invitee')
 
       await expandGroup(user, 'Full Family')
       for (const g of [fullSelf, fullPlusOne]) {
@@ -176,9 +172,7 @@ describe('GuestsTab', () => {
         expect(await screen.findByText(g.email)).toBeInTheDocument()
       }
       expect(queryRowByText(/^Ordinary Pair \(\d+\)$/)).toBeNull()
-      expect(
-        screen.getByRole('columnheader', { name: /^Invitee$/ })
-      ).toBeInTheDocument()
+      await waitFor(() => expect(columnHeaderNames()).toContain('Invitee'))
     })
   })
 

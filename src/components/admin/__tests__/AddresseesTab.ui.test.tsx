@@ -37,9 +37,7 @@ describe('AddresseesTab', () => {
     for (const h of ['Name', 'Addressee', 'STD Sent']) {
       expect(headers).toContain(h)
     }
-    expect(
-      screen.queryByRole('columnheader', { name: /^id$/i })
-    ).not.toBeInTheDocument()
+    expect(columnHeaderNames()).not.toContain('id')
     for (const i of invitees) {
       const row = getRowByText(i.addressee)
       expect(within(row).getByText(i.name)).toBeInTheDocument()
