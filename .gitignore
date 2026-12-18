@@ -39,3 +39,8 @@ yarn-error.log*
 
 # custom
 .firebase-data
+
+# Playwright smoke test
+/.next-smoke/
+/test-results/
+/playwright-report/
