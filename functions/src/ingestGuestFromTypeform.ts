@@ -1,8 +1,9 @@
 import { z } from 'zod'
 import { parseFullName } from 'parse-full-name'
 
-import * as functions from 'firebase-functions'
-import * as admin from 'firebase-admin'
+import { logger } from 'firebase-functions'
+import type * as functions from 'firebase-functions/v1'
+import { getFirestore } from 'firebase-admin/firestore'
 
 import { parseTypeformRes } from './parseTypeformRes'
 import { inviteesCollName, guestsCollName } from './collections'
@@ -30,24 +31,23 @@ export const ingestFromTypeform = async (
   request: functions.https.Request,
   response: functions.Response
 ) => {
-  functions.logger.info('ingestGuestFromTypeform', { structuredData: true })
-  functions.logger.debug(request.body, { structuredData: true })
+  logger.info('ingestGuestFromTypeform', { structuredData: true })
+  logger.debug(request.body, { structuredData: true })
 
   const attendeeRecord = parseTypeformRes(request.body)
-  functions.logger.info(attendeeRecord, { structuredData: true })
+  logger.info(attendeeRecord, { structuredData: true })
 
   // Create attendee
-  const attendeeDoc = await admin
-    .firestore()
+  const attendeeDoc = await getFirestore()
     .collection(inviteesCollName)
     .add(attendeeRecord)
-  functions.logger.info(`${attendeeRecord.name} written to DB`, {
+  logger.info(`${attendeeRecord.name} written to DB`, {
     structuredData: true,
   })
 
   // Create guest
   const guestRecord = inviteeToGuest({ id: attendeeDoc.id, ...attendeeRecord })
-  await admin.firestore().collection(guestsCollName).add(guestRecord)
+  await getFirestore().collection(guestsCollName).add(guestRecord)
 
   response.send(attendeeRecord)
 }

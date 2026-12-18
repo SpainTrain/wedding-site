@@ -1,4 +1,4 @@
-import * as functions from 'firebase-functions'
+import { logger } from 'firebase-functions'
 import * as firestore from 'firebase-admin/firestore'
 import { defineString } from 'firebase-functions/params'
 
@@ -10,7 +10,7 @@ const bucket = defineString('FIRESTORE_BACKUP_BUCKET_NAME')
 export const backupFirestore = () => {
   const projectId = 'mike-and-holly'
   const databaseName = client.databasePath(projectId, '(default)')
-  functions.logger.info(`Creating backup ${projectId} ${databaseName}`, {
+  logger.info(`Creating backup ${projectId} ${databaseName}`, {
     structuredData: true,
   })
 
@@ -25,10 +25,10 @@ export const backupFirestore = () => {
     })
     .then((responses) => {
       const response = responses[0]
-      functions.logger.log(`Operation Name: ${response['name']}`)
+      logger.log(`Operation Name: ${response['name']}`)
     })
     .catch((err) => {
-      functions.logger.error(err)
+      logger.error(err)
       throw new Error('Export operation failed')
     })
 }
