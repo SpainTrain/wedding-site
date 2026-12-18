@@ -44,11 +44,7 @@ describe('InviteesTab', () => {
       'STD Sent',
       'Invite Sent',
     ]) {
-      expect(
-        screen.queryByRole('columnheader', {
-          name: new RegExp(`^${hidden}$`, 'i'),
-        })
-      ).not.toBeInTheDocument()
+      expect(columnHeaderNames()).not.toContain(hidden)
     }
     for (const i of invitees) {
       const row = getRowByText(i.email)

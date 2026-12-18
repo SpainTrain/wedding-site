@@ -1,4 +1,5 @@
 import React from 'react'
+import { escapeRegExp } from 'lodash'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
@@ -26,8 +27,13 @@ export const getRowByText = (text: string | RegExp) => {
 export const queryRowByText = (text: string | RegExp) =>
   screen.queryByText(text)?.closest('[role="row"]') ?? null
 
+/**
+ * Visible column header titles. Compare titles exactly (rather than querying
+ * by accessible name, which differs between grid versions and so can silently
+ * match nothing).
+ */
 export const columnHeaderNames = () =>
-  screen.getAllByRole('columnheader').map((h) => h.textContent ?? '')
+  screen.getAllByRole('columnheader').map((h) => (h.textContent ?? '').trim())
 
 // ---- Pro-vs-MIT isolation --------------------------------------------------
 // Pro tree data renders a group as an auto-generated row whose grouping cell
@@ -38,9 +44,7 @@ export const columnHeaderNames = () =>
 
 /** The group/header row for an invitee name, e.g. "Full Family". */
 export const getGroupRow = (inviteeName: string) =>
-  getRowByText(
-    new RegExp(`^${inviteeName.replace(/[()]/g, '\\$&')}( \\(\\d+\\))?$`)
-  )
+  getRowByText(new RegExp(`^${escapeRegExp(inviteeName)}( \\(\\d+\\))?$`))
 
 export const isGroupExpanded = (inviteeName: string) =>
   within(getGroupRow(inviteeName)).queryByRole('button', {
