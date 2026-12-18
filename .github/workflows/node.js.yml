@@ -54,6 +54,9 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: npm run lint
+      # Boot the production build in headless Chromium (hermetic: no network)
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:smoke
       - run: cd functions && npm run build
       # - run: cd functions && npm test
       - run: cd functions && npm run lint
