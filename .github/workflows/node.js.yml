@@ -1,4 +1,4 @@
-# This workflow will do a clean installation of node dependencies, cache/restore them, build the source code and run tests across different versions of node
+# This workflow will do a clean installation of node dependencies, cache/restore them, build the source code and run tests
 # For more information see: https://help.github.com/actions/language-and-framework-guides/using-nodejs-with-github-actions
 
 name: Node.js CI
@@ -9,22 +9,47 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
-    strategy:
-      matrix:
-        node-version: [16.x]
-        # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
+    env:
+      # Obviously-fake placeholder values: `next build` only needs these to
+      # satisfy the zod schema in src/config.ts. No real credentials are used.
+      NEXT_PUBLIC_FIREBASE_USE_EMULATOR: 'false'
+      NEXT_PUBLIC_FIREBASE_API_KEY: 'fake-api-key-for-ci'
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: 'demo-wedding-site.firebaseapp.com'
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: 'demo-wedding-site'
+      NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: 'demo-wedding-site.appspot.com'
+      NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: '000000000000'
+      NEXT_PUBLIC_FIREBASE_APP_ID: '1:000000000000:web:0000000000000000'
+      NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID: 'G-FAKE000000'
 
     steps:
-      - uses: actions/checkout@v3
-      - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v3
+      - uses: actions/checkout@v7
+      - name: Use Node.js 20.x
+        uses: actions/setup-node@v7
         with:
-          node-version: ${{ matrix.node-version }}
+          node-version: 20.x
           cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            functions/package-lock.json
+      # The Firestore emulator (used by `npm test`) needs a JVM.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Cache Firebase emulators
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            firebase-emulators-${{ runner.os }}-
       - run: npm ci && cd functions && npm ci
       - run: npm run build
       - run: npm test
