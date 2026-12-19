@@ -26,7 +26,8 @@ import {
   CloudUpload as CloudUploadIcon,
 } from '@mui/icons-material'
 import { DateTimePicker, LocalizationProvider } from '@mui/x-date-pickers'
-import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
+// v8's AdapterDateFns needs date-fns 3+; the V2 adapter works with our date-fns 2
+import { AdapterDateFns as AdapterDateFnsV2 } from '@mui/x-date-pickers/AdapterDateFnsV2'
 
 import {
   useCreateEventTableRecord,
@@ -248,7 +249,7 @@ export const EventFormDialog = ({
       {/* promise must go to onSubmit for this to work... */}
       {/* eslint-disable-next-line @typescript-eslint/no-misused-promises */}
       <form autoComplete="off" onSubmit={handleSubmit(onSubmit)}>
-        <LocalizationProvider dateAdapter={AdapterDateFns}>
+        <LocalizationProvider dateAdapter={AdapterDateFnsV2}>
           <DialogContent>
             <Divider variant="middle">{'Event Info'}</Divider>
             <Grid container justifyContent="center" spacing={2}>
@@ -277,15 +278,18 @@ export const EventFormDialog = ({
                   rules={{ required: true }}
                   render={({ field }) => (
                     <DateTimePicker
-                      renderInput={(props) => (
-                        <TextField
-                          margin="dense"
-                          size="small"
-                          fullWidth
-                          name={field.name}
-                          {...props}
-                        />
-                      )}
+                      slotProps={{
+                        textField: {
+                          margin: 'dense',
+                          size: 'small',
+                          fullWidth: true,
+                          name: field.name,
+                          // explicit id: x-date-pickers 8 generates ids from
+                          // its own copy of @mui/utils, which collides with
+                          // the "mui-N" ids from @mui/material 5
+                          id: `${field.name}-picker`,
+                        },
+                      }}
                       label="Start Date/Time"
                       value={field.value}
                       onChange={(newValue) => {
@@ -303,15 +307,18 @@ export const EventFormDialog = ({
                   rules={{ required: true }}
                   render={({ field }) => (
                     <DateTimePicker
-                      renderInput={(props) => (
-                        <TextField
-                          margin="dense"
-                          size="small"
-                          fullWidth
-                          name={field.name}
-                          {...props}
-                        />
-                      )}
+                      slotProps={{
+                        textField: {
+                          margin: 'dense',
+                          size: 'small',
+                          fullWidth: true,
+                          name: field.name,
+                          // explicit id: x-date-pickers 8 generates ids from
+                          // its own copy of @mui/utils, which collides with
+                          // the "mui-N" ids from @mui/material 5
+                          id: `${field.name}-picker`,
+                        },
+                      }}
                       label="End Date/Time"
                       value={field.value}
                       onChange={(newValue) => {

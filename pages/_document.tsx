@@ -17,7 +17,7 @@ export default class MyDocument extends Document {
           <link
             rel="preconnect"
             href="https://fonts.gstatic.com"
-            crossOrigin="true"
+            crossOrigin="anonymous"
           />
           <link
             href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Birthstone+Bounce&family=Josefin+Sans&family=Yuji+Syuku&family=Raleway&family=Dosis&display=swap"
