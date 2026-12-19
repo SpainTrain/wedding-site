@@ -24,8 +24,7 @@ jest.mock('firebase/auth', () => ({
 import { GoogleAuthProvider } from 'firebase/auth'
 import { SignInScreen } from './SignInScreen'
 
-const renderScreen = () =>
-  render(<SignInScreen heading="Admin Login" signInSuccessUrl="/admin" />)
+const renderScreen = () => render(<SignInScreen heading="Admin Login" />)
 
 const clickButton = () =>
   userEvent.click(screen.getByRole('button', { name: /sign in with google/i }))
@@ -44,13 +43,13 @@ describe('SignInScreen', () => {
     ).toBeEnabled()
   })
 
-  it('signs in with a Google popup and navigates on success', async () => {
+  it('signs in with a Google popup (navigation is left to useRedirectIfLoggedIn)', async () => {
     mockSignInWithPopup.mockResolvedValue({})
     renderScreen()
     await clickButton()
 
-    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/admin'))
-    expect(mockSignInWithPopup).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(mockSignInWithPopup).toHaveBeenCalledTimes(1))
+    expect(mockPush).not.toHaveBeenCalled()
     const [auth, provider] = mockSignInWithPopup.mock.calls[0]
     expect(auth).toEqual({ fake: 'auth' })
     expect(provider).toBeInstanceOf(GoogleAuthProvider)
@@ -102,7 +101,6 @@ describe('SignInScreen', () => {
     ).toBeDisabled()
 
     resolve({})
-    await waitFor(() => expect(mockPush).toHaveBeenCalled())
     await waitFor(() =>
       expect(
         screen.getByRole('button', { name: /sign in with google/i })
