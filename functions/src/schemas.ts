@@ -11,11 +11,11 @@ import { z } from 'zod'
  */
 type StripDefault<T> = T extends z.ZodDefault<infer Inner> ? Inner : T
 export const partialWithoutDefaults = <S extends Record<string, z.ZodType>>(
-  schema: z.ZodObject<S>,
+  schema: z.ZodObject<S>
 ) => {
   const shape: Record<string, z.ZodType> = {}
   for (const [key, field] of Object.entries(
-    schema.shape as Record<string, z.ZodType>,
+    schema.shape as Record<string, z.ZodType>
   )) {
     const base =
       field instanceof z.ZodDefault

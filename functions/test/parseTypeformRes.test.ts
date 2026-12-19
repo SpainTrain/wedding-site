@@ -191,7 +191,7 @@ describe('parseTypeformRes', () => {
       const err = expectZodError(p)
       expect(err.issues[0].path).toEqual(['event_id'])
       expect(err.issues[0].message).toBe(
-        'Invalid input: expected string, received undefined',
+        'Invalid input: expected string, received undefined'
       )
     })
 

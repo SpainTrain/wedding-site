@@ -114,16 +114,16 @@ describe('StreetViewStatic bodies', () => {
     expect(err.issues[0].path).toEqual(['location'])
     expect(err.issues[0].code).toBe('invalid_type')
     expect(err.issues[0].message).toBe(
-      'Invalid input: expected string, received undefined',
+      'Invalid input: expected string, received undefined'
     )
   })
 
   it('rejects a non-string location', () => {
     const err = failure(() =>
-      StreetViewStaticReqCallBody.parse({ location: 5 }),
+      StreetViewStaticReqCallBody.parse({ location: 5 })
     )
     expect(err.issues[0].message).toBe(
-      'Invalid input: expected string, received number',
+      'Invalid input: expected string, received number'
     )
   })
 
@@ -172,23 +172,23 @@ describe('InviteeRecordData', () => {
   it('applies the default when a defaulted key is explicitly undefined', () => {
     expect(
       InviteeRecordData.parse({ ...validInvitee, guestCount: undefined })
-        .guestCount,
+        .guestCount
     ).toBe(2)
   })
 
   it('does not apply a default for null', () => {
     const err = failure(() =>
-      InviteeRecordData.parse({ ...validInvitee, guestCount: null }),
+      InviteeRecordData.parse({ ...validInvitee, guestCount: null })
     )
     expect(err.issues[0].path).toEqual(['guestCount'])
     expect(err.issues[0].message).toBe(
-      'Invalid input: expected number, received null',
+      'Invalid input: expected number, received null'
     )
   })
 
   it('does not coerce types (numeric string guestCount fails)', () => {
     expect(
-      InviteeRecordData.safeParse({ ...validInvitee, guestCount: '3' }).success,
+      InviteeRecordData.safeParse({ ...validInvitee, guestCount: '3' }).success
     ).toBe(false)
   })
 
@@ -199,7 +199,7 @@ describe('InviteeRecordData', () => {
 
   it('validates email format with the exact v4 message', () => {
     const err = failure(() =>
-      InviteeRecordData.parse({ ...validInvitee, email: 'not-an-email' }),
+      InviteeRecordData.parse({ ...validInvitee, email: 'not-an-email' })
     )
     expect(err.issues).toHaveLength(1)
     expect(err.issues[0]).toMatchObject({
@@ -220,7 +220,7 @@ describe('InviteeRecordData', () => {
     ['empty', '', false],
   ])('email %s (%s) -> valid=%s', (_label, email, ok) => {
     expect(
-      InviteeRecordData.safeParse({ ...validInvitee, email }).success,
+      InviteeRecordData.safeParse({ ...validInvitee, email }).success
     ).toBe(ok)
   })
 
@@ -256,7 +256,7 @@ describe('InviteeRecordData', () => {
 
   it('rejects a bad overallRsvp', () => {
     const err = failure(() =>
-      InviteeRecordData.parse({ ...validInvitee, overallRsvp: 'Maybe' }),
+      InviteeRecordData.parse({ ...validInvitee, overallRsvp: 'Maybe' })
     )
     expect(err.issues[0].path).toEqual(['overallRsvp'])
   })
@@ -264,7 +264,7 @@ describe('InviteeRecordData', () => {
   it('rejects non-object input', () => {
     const err = failure(() => InviteeRecordData.parse('nope'))
     expect(err.issues[0].message).toBe(
-      'Invalid input: expected object, received string',
+      'Invalid input: expected object, received string'
     )
   })
 
@@ -276,17 +276,17 @@ describe('InviteeRecordData', () => {
     }
     expect(
       InviteeRecordData.parse({ ...validInvitee, lodgingBooking })
-        .lodgingBooking,
+        .lodgingBooking
     ).toEqual(lodgingBooking)
     const err = failure(() =>
       InviteeRecordData.parse({
         ...validInvitee,
         lodgingBooking: { ...lodgingBooking, startDate: '2025-06-01' },
-      }),
+      })
     )
     expect(err.issues[0].path).toEqual(['lodgingBooking', 'startDate'])
     expect(err.issues[0].message).toBe(
-      'Invalid input: expected date, received string',
+      'Invalid input: expected date, received string'
     )
   })
 
@@ -308,7 +308,7 @@ describe('LodgingBooking', () => {
     if (!r.success) {
       expect(r.error.issues[0].path).toEqual(['startDate'])
       expect(r.error.issues[0].message).toBe(
-        'Invalid input: expected date, received Date',
+        'Invalid input: expected date, received Date'
       )
     }
   })
@@ -350,7 +350,7 @@ describe('GuestRecordData', () => {
 
   it('rejects empty-string event ids with the min(1) message and index path', () => {
     const err = failure(() =>
-      GuestRecordData.parse({ ...validGuest, eventsInvited: ['e1', ''] }),
+      GuestRecordData.parse({ ...validGuest, eventsInvited: ['e1', ''] })
     )
     expect(err.issues[0]).toMatchObject({
       code: 'too_small',
@@ -361,7 +361,7 @@ describe('GuestRecordData', () => {
 
   it('rejects empty inviteeId', () => {
     const err = failure(() =>
-      GuestRecordData.parse({ ...validGuest, inviteeId: '' }),
+      GuestRecordData.parse({ ...validGuest, inviteeId: '' })
     )
     expect(err.issues[0]).toMatchObject({
       code: 'too_small',
@@ -372,7 +372,7 @@ describe('GuestRecordData', () => {
   it('foodRestrictions is optional free text', () => {
     expect(
       GuestRecordData.parse({ ...validGuest, foodRestrictions: 'nuts' })
-        .foodRestrictions,
+        .foodRestrictions
     ).toBe('nuts')
     expect('foodRestrictions' in GuestRecordData.parse(validGuest)).toBe(false)
   })
@@ -380,19 +380,19 @@ describe('GuestRecordData', () => {
   it('rejects unknown dinner choice and vax disposition', () => {
     expect(
       GuestRecordData.safeParse({ ...validGuest, dinnerChoice: 'Steak' })
-        .success,
+        .success
     ).toBe(false)
     expect(
       GuestRecordData.safeParse({
         ...validGuest,
         vaxRequirementDisposition: 'Maybe',
-      }).success,
+      }).success
     ).toBe(false)
   })
 
   it('validates email', () => {
     expect(
-      GuestRecordData.safeParse({ ...validGuest, email: 'x' }).success,
+      GuestRecordData.safeParse({ ...validGuest, email: 'x' }).success
     ).toBe(false)
   })
 
@@ -412,7 +412,7 @@ describe('EventRecordData', () => {
 
   it('rejects empty dressCode (min(1) precedes default)', () => {
     const err = failure(() =>
-      EventRecordData.parse({ ...validEvent, dressCode: '' }),
+      EventRecordData.parse({ ...validEvent, dressCode: '' })
     )
     expect(err.issues[0].path).toEqual(['dressCode'])
     expect(err.issues[0].code).toBe('too_small')
@@ -423,11 +423,11 @@ describe('EventRecordData', () => {
       EventRecordData.parse({
         ...validEvent,
         startDateTime: '2025-06-01T23:00:00Z',
-      }),
+      })
     )
     expect(err.issues[0].path).toEqual(['startDateTime'])
     expect(err.issues[0].message).toBe(
-      'Invalid input: expected date, received string',
+      'Invalid input: expected date, received string'
     )
   })
 
@@ -436,7 +436,7 @@ describe('EventRecordData', () => {
       EventRecordData.parse({
         ...validEvent,
         location: { street: 's', city: 'c', state: 'st' },
-      }),
+      })
     )
     expect(err.issues.map((i) => i.path)).toEqual([['location', 'postal']])
   })
@@ -470,7 +470,7 @@ describe('parse / safeParse API surface', () => {
     if (!bad.success) {
       expect(bad.error).toBeInstanceOf(ZodError)
       expect(bad.error.issues[0].message).toBe(
-        'Invalid input: expected object, received undefined',
+        'Invalid input: expected object, received undefined'
       )
     }
   })
