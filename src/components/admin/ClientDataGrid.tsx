@@ -26,7 +26,7 @@ const getGridCache = () => {
  */
 export function ClientDataGrid<R extends GridValidRowModel = GridValidRowModel>(
   props: DataGridProps<R>
-): JSX.Element | null {
+): React.JSX.Element | null {
   const [mounted, setMounted] = React.useState(false)
   React.useEffect(() => setMounted(true), [])
   return mounted ? (
