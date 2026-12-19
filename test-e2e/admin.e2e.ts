@@ -123,8 +123,10 @@ test.describe('signed in as admin (Google popup, Auth emulator)', () => {
     const dialog = page.getByRole('dialog', { name: /event/i })
     await expect(dialog).toBeVisible()
     await expect(dialog.getByLabel('Event Name')).toBeVisible()
-    await expect(dialog.getByLabel('Start Date/Time')).toBeVisible()
-    await expect(dialog.getByLabel('End Date/Time')).toBeVisible()
+    // newer MUI X renders a labelled group plus a hidden input: both match
+    await expect(dialog.getByLabel('Start Date/Time').first()).toBeVisible()
+    // newer MUI X renders a labelled group plus a hidden input: both match
+    await expect(dialog.getByLabel('End Date/Time').first()).toBeVisible()
 
     // The picker itself opens from its calendar button (name is
     // "Choose date, ..." in MUI X; matched loosely)
