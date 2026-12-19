@@ -2,6 +2,7 @@ import { z, ZodError } from 'zod'
 
 import {
   EventRecord,
+  legacyEmail,
   EventRecordData,
   GuestRecord,
   GuestRecordData,
@@ -100,8 +101,8 @@ describe('enums', () => {
     expect(err.issues).toHaveLength(1)
     expect(err.issues[0].path).toEqual([])
     // Issue code name differs across zod majors ("invalid_enum_value" in v3,
-    // "invalid_value" in v4); this pins the v3 shape deliberately.
-    expect(err.issues[0].code).toBe('invalid_enum_value')
+    // "invalid_value" in v4); this pins the v4 shape.
+    expect(err.issues[0].code).toBe('invalid_value')
   })
 })
 
@@ -113,14 +114,18 @@ describe('StreetViewStatic bodies', () => {
     const err = failure(() => StreetViewStaticReqCallBody.parse({}))
     expect(err.issues[0].path).toEqual(['location'])
     expect(err.issues[0].code).toBe('invalid_type')
-    expect(err.issues[0].message).toBe('Required')
+    expect(err.issues[0].message).toBe(
+      'Invalid input: expected string, received undefined'
+    )
   })
 
   it('rejects a non-string location', () => {
     const err = failure(() =>
       StreetViewStaticReqCallBody.parse({ location: 5 })
     )
-    expect(err.issues[0].message).toBe('Expected string, received number')
+    expect(err.issues[0].message).toBe(
+      'Invalid input: expected string, received number'
+    )
   })
 
   it('strips unknown keys by default', () => {
@@ -177,7 +182,9 @@ describe('InviteeRecordData', () => {
       InviteeRecordData.parse({ ...validInvitee, guestCount: null })
     )
     expect(err.issues[0].path).toEqual(['guestCount'])
-    expect(err.issues[0].message).toBe('Expected number, received null')
+    expect(err.issues[0].message).toBe(
+      'Invalid input: expected number, received null'
+    )
   })
 
   it('does not coerce types (numeric string guestCount fails)', () => {
@@ -191,16 +198,16 @@ describe('InviteeRecordData', () => {
     expect('junk' in parsed).toBe(false)
   })
 
-  it('validates email format with the exact v3 message', () => {
+  it('validates email format with the exact v4 message', () => {
     const err = failure(() =>
       InviteeRecordData.parse({ ...validInvitee, email: 'not-an-email' })
     )
     expect(err.issues).toHaveLength(1)
     expect(err.issues[0]).toMatchObject({
-      code: 'invalid_string',
-      validation: 'email',
+      code: 'invalid_format',
+      format: 'regex',
       path: ['email'],
-      message: 'Invalid email',
+      message: 'Invalid email address',
     })
   })
 
@@ -235,10 +242,17 @@ describe('InviteeRecordData', () => {
 
   it('flatten() groups messages by field', () => {
     const err = failure(() => InviteeRecordData.parse({ name: 1 }))
-    const flat = err.flatten()
+    const flat = err.flatten() as {
+      formErrors: string[]
+      fieldErrors: Record<string, string[]>
+    }
     expect(flat.formErrors).toEqual([])
-    expect(flat.fieldErrors.name).toEqual(['Expected string, received number'])
-    expect(flat.fieldErrors.email).toEqual(['Required'])
+    expect(flat.fieldErrors.name).toEqual([
+      'Invalid input: expected string, received number',
+    ])
+    expect(flat.fieldErrors.email).toEqual([
+      'Invalid input: expected string, received undefined',
+    ])
   })
 
   it('rejects a bad overallRsvp', () => {
@@ -250,7 +264,9 @@ describe('InviteeRecordData', () => {
 
   it('rejects non-object input', () => {
     const err = failure(() => InviteeRecordData.parse('nope'))
-    expect(err.issues[0].message).toBe('Expected object, received string')
+    expect(err.issues[0].message).toBe(
+      'Invalid input: expected object, received string'
+    )
   })
 
   it('validates nested lodgingBooking with dates', () => {
@@ -270,7 +286,9 @@ describe('InviteeRecordData', () => {
       })
     )
     expect(err.issues[0].path).toEqual(['lodgingBooking', 'startDate'])
-    expect(err.issues[0].message).toBe('Expected date, received string')
+    expect(err.issues[0].message).toBe(
+      'Invalid input: expected date, received string'
+    )
   })
 
   it('infers a type usable for firestore records', () => {
@@ -290,7 +308,9 @@ describe('LodgingBooking', () => {
     expect(r.success).toBe(false)
     if (!r.success) {
       expect(r.error.issues[0].path).toEqual(['startDate'])
-      expect(r.error.issues[0].message).toBe('Invalid date')
+      expect(r.error.issues[0].message).toBe(
+        'Invalid input: expected date, received Date'
+      )
     }
   })
 })
@@ -336,7 +356,7 @@ describe('GuestRecordData', () => {
     expect(err.issues[0]).toMatchObject({
       code: 'too_small',
       path: ['eventsInvited', 1],
-      message: 'String must contain at least 1 character(s)',
+      message: 'Too small: expected string to have >=1 characters',
     })
   })
 
@@ -407,7 +427,9 @@ describe('EventRecordData', () => {
       })
     )
     expect(err.issues[0].path).toEqual(['startDateTime'])
-    expect(err.issues[0].message).toBe('Expected date, received string')
+    expect(err.issues[0].message).toBe(
+      'Invalid input: expected date, received string'
+    )
   })
 
   it('reports nested location errors with full path', () => {
@@ -448,7 +470,42 @@ describe('parse / safeParse API surface', () => {
     expect(bad.success).toBe(false)
     if (!bad.success) {
       expect(bad.error).toBeInstanceOf(ZodError)
-      expect(bad.error.issues[0].message).toBe('Required')
+      expect(bad.error.issues[0].message).toBe(
+        'Invalid input: expected object, received undefined'
+      )
     }
+  })
+})
+
+describe('email / url acceptance (characterization of zod 3.17.9)', () => {
+  // Results below were produced by zod 3.17.9's z.string().email()
+  const emailCases: Array<[string, boolean]> = [
+    ['josé@example.com', true],
+    ['"quoted"@example.com', true],
+    ['user@localhost', false],
+    ['name@example.c', false],
+    ['trailing.@example.com', false],
+    ["o'brien@example.com", true],
+    ['first.last+tag@sub.example.co.uk', true],
+    ['UPPER@EXAMPLE.COM', true],
+  ]
+  it.each(emailCases)('legacyEmail %s -> %s', (email, ok) => {
+    expect(legacyEmail.safeParse(email).success).toBe(ok)
+    expect(InviteeRecordData.shape.email.safeParse(email).success).toBe(ok)
+    expect(GuestRecordData.shape.email.safeParse(email).success).toBe(ok)
+  })
+
+  const urlCases: Array<[string, boolean]> = [
+    ['https://example.com/a.png', true],
+    ['http://localhost:3000', true],
+    ['mailto:a@example.com', true],
+    ['example.com', false],
+    [
+      'https://firebasestorage.googleapis.com/v0/b/x.appspot.com/o/a%20b.png?alt=media',
+      true,
+    ],
+  ]
+  it.each(urlCases)('z.url() %s -> %s', (url, ok) => {
+    expect(z.url().safeParse(url).success).toBe(ok)
   })
 })

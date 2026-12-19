@@ -1,6 +1,5 @@
 import { z } from 'zod'
-
-import { InviteeRecordData } from './schemas'
+import { InviteeRecordData, legacyEmail } from './schemas'
 
 const TFAnswerName = z.object({
   type: z.literal('text'),
@@ -13,7 +12,7 @@ const TFAnswerName = z.object({
 })
 const TFAnswerEmail = z.object({
   type: z.literal('email'),
-  email: z.string().email(),
+  email: legacyEmail,
   field: z.object({
     id: z.string(),
     type: z.literal('email'),
