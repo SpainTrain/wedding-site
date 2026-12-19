@@ -36,9 +36,8 @@ export const useUploadEventImage = () =>
     const extension = extname(file.name)
     const newFileName = `${crypto.randomUUID()}${extension}`
 
-    const { getDownloadURL, ref, uploadBytes } = await import(
-      'firebase/storage'
-    )
+    const { getDownloadURL, ref, uploadBytes } =
+      await import('firebase/storage')
     const eventsImageseRef = await getEventsImagesRef()
     const storageRef = ref(eventsImageseRef, newFileName)
     const snapshot = await uploadBytes(storageRef, file)

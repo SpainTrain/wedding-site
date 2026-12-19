@@ -81,7 +81,7 @@ export const GuestPage = ({
   )
 
   // AVAILABLE TABS (GUEST VS INVITEE)
-  const availableTabs: typeof navState[] = useMemo(
+  const availableTabs: (typeof navState)[] = useMemo(
     () =>
       isGuestAlsoInvitee ? tabs : intersection(tabs, ['Overview', 'Itinerary']),
     [isGuestAlsoInvitee, tabs]

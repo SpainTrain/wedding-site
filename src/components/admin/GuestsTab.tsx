@@ -276,54 +276,54 @@ export const GuestsTab = ({
           isEmpty(params.row) || isGroupHeaderRow(params.row)
             ? []
             : isGuestAlsoInvitee(params.row)
-            ? [
-                <GridActionsCellItem
-                  key="add"
-                  icon={
-                    <AddIcon
-                      color={
-                        inviteeHasMaxGuests(params.row.inviteeId)
-                          ? 'disabled'
-                          : 'success'
-                      }
-                    />
-                  }
-                  label="Add Guest"
-                  onClick={handleAddGuest({
-                    inviteeId: params.row.inviteeId,
-                    inviteeName: params.row.inviteeName,
-                  })}
-                  disabled={inviteeHasMaxGuests(params.row.inviteeId)}
-                />,
-                <GridActionsCellItem
-                  key="loginAsGuest"
-                  icon={<LoginIcon />}
-                  label="View As Guest"
-                  onClick={() => {
-                    window.open(`/admin/guest/${params.id}`, '_blank')
-                  }}
-                />,
-              ]
-            : [
-                <GridActionsCellItem
-                  key="delete"
-                  icon={<DeleteIcon color="error" />}
-                  label="Remove Guest"
-                  onClick={handleRemoveGuest({
-                    guestId: params.id as string,
-                    guestFirstName: params.row.firstName,
-                    guestLastName: params.row.lastName,
-                  })}
-                />,
-                <GridActionsCellItem
-                  key="loginAsGuest"
-                  icon={<LoginIcon />}
-                  label="View As Guest"
-                  onClick={() => {
-                    window.open(`/admin/guest/${params.id}`, '_blank')
-                  }}
-                />,
-              ],
+              ? [
+                  <GridActionsCellItem
+                    key="add"
+                    icon={
+                      <AddIcon
+                        color={
+                          inviteeHasMaxGuests(params.row.inviteeId)
+                            ? 'disabled'
+                            : 'success'
+                        }
+                      />
+                    }
+                    label="Add Guest"
+                    onClick={handleAddGuest({
+                      inviteeId: params.row.inviteeId,
+                      inviteeName: params.row.inviteeName,
+                    })}
+                    disabled={inviteeHasMaxGuests(params.row.inviteeId)}
+                  />,
+                  <GridActionsCellItem
+                    key="loginAsGuest"
+                    icon={<LoginIcon />}
+                    label="View As Guest"
+                    onClick={() => {
+                      window.open(`/admin/guest/${params.id}`, '_blank')
+                    }}
+                  />,
+                ]
+              : [
+                  <GridActionsCellItem
+                    key="delete"
+                    icon={<DeleteIcon color="error" />}
+                    label="Remove Guest"
+                    onClick={handleRemoveGuest({
+                      guestId: params.id as string,
+                      guestFirstName: params.row.firstName,
+                      guestLastName: params.row.lastName,
+                    })}
+                  />,
+                  <GridActionsCellItem
+                    key="loginAsGuest"
+                    icon={<LoginIcon />}
+                    label="View As Guest"
+                    onClick={() => {
+                      window.open(`/admin/guest/${params.id}`, '_blank')
+                    }}
+                  />,
+                ],
       },
     ],
     [handleAddGuest, handleRemoveGuest, inviteeHasMaxGuests, isGuestAlsoInvitee]

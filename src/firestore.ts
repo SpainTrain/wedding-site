@@ -49,8 +49,7 @@ const inviteeConverter: FirestoreDataConverter<InviteeRecordType> = {
   ): InviteeRecordType => {
     const docData = snapshot.data(options)
     const lodgingBooking = docData?.lodgingBooking as
-      | LodgingBookingType
-      | undefined
+      LodgingBookingType | undefined
     const startDate = lodgingBooking?.startDate as Timestamp | undefined
     const endDate = lodgingBooking?.endDate as Timestamp | undefined
 

@@ -14,7 +14,7 @@ const router = (tab: unknown, extra: Record<string, unknown> = {}) =>
   ({
     query: { tab, ...extra },
     push: jest.fn(() => Promise.resolve(true)),
-  } as unknown as NextRouter)
+  }) as unknown as NextRouter
 
 describe('useAdminTabQsNav', () => {
   it.each([
