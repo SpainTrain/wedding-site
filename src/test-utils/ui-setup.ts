@@ -75,7 +75,7 @@ window.matchMedia = (query: string) =>
     addEventListener: () => undefined,
     removeEventListener: () => undefined,
     dispatchEvent: () => false,
-  } as MediaQueryList)
+  }) as MediaQueryList
 
 window.scrollTo = () => undefined
 

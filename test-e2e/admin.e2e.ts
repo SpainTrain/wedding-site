@@ -173,7 +173,7 @@ test.describe('signed in as admin (Google popup, Auth emulator)', () => {
       await page.keyboard.press('Enter')
 
       await expect
-        .poll(async () => (await alice.get()).get('lastName'))
+        .poll(async () => (await alice.get()).get('lastName') as unknown)
         .toBe('Andersonedited')
       expect((await alice.get()).data()).toEqual({
         ...before,

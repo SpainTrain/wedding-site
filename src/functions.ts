@@ -36,8 +36,7 @@ export const getFirebaseFunctions = (): Promise<Functions> => {
 }
 
 let streetViewCallable:
-  | Promise<HttpsCallable<StreetViewReq, StreetViewRes>>
-  | undefined
+  Promise<HttpsCallable<StreetViewReq, StreetViewRes>> | undefined
 export const getStreetViewStaticUrl = async (req: StreetViewReq) => {
   if (!streetViewCallable) {
     streetViewCallable = Promise.all([
