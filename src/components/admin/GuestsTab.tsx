@@ -17,7 +17,7 @@ import {
 } from '@mui/x-data-grid'
 import { Alert, Box } from '@mui/material'
 import {
-  AddCircleOutlined as AddIcon,
+  AddCircleOutlineOutlined as AddIcon,
   Delete as DeleteIcon,
   Login as LoginIcon,
 } from '@mui/icons-material'

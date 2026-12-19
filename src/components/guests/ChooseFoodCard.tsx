@@ -16,7 +16,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
-import { CheckCircleOutlined as CheckCircleOutlineIcon } from '@mui/icons-material'
+import { CheckCircleOutlineOutlined as CheckCircleOutlineIcon } from '@mui/icons-material'
 
 import { FoodDisposition } from '../../../functions/src/schemas'
 import {
