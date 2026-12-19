@@ -18,6 +18,7 @@ import {
   InviteeRecordData,
   EventRecordData,
   EventRecord,
+  partialWithoutDefaults,
 } from '../../../functions/src/schemas'
 import {
   getDB,
@@ -45,7 +46,7 @@ export const useUploadEventImage = () =>
   }, [])
 
 // INVITEE
-const PartialInviteeRecordData = InviteeRecordData.partial()
+const PartialInviteeRecordData = partialWithoutDefaults(InviteeRecordData)
 export const useUpdateInviteeTableRecord = () =>
   React.useCallback(
     async (
@@ -70,7 +71,7 @@ export const useUpdateInviteeTableRecord = () =>
   )
 
 // GUEST
-const PartialGuestRecordData = GuestRecordData.partial()
+const PartialGuestRecordData = partialWithoutDefaults(GuestRecordData)
 export const useUpdateGuestTableRecord = () =>
   React.useCallback(
     async (id: string, guestRecord: z.infer<typeof PartialGuestRecordData>) => {

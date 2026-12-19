@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures'
 import { loginAsGoogleUser } from './auth'
-import { EVENTS, GUESTS, INVITEES, NON_ADMIN_USER } from './seed'
+import { adminDb, EVENTS, GUESTS, INVITEES, NON_ADMIN_USER } from './seed'
 
 test.describe('signed out', () => {
   test('/admin redirects to /admin/login', async ({ page }) => {
@@ -141,5 +141,47 @@ test.describe('signed in as admin (Google popup, Auth emulator)', () => {
 
     await dialog.getByRole('button', { name: 'Cancel' }).click()
     await expect(dialog).toBeHidden()
+  })
+
+  test('editing one Guests grid cell leaves every other field unchanged', async ({
+    page,
+  }) => {
+    // Guard for zod 4: `.partial()` applies `.default()`s, which would have
+    // wiped RSVP/invite fields on a single-cell edit
+    const alice = adminDb().doc('guests/guest-alice')
+    await alice.update({
+      eventsAttending: ['event-ceremony'],
+      eventsRegretting: ['event-brunch'],
+    })
+    const before = (await alice.get()).data()
+    expect(before).toMatchObject({
+      eventsInvited: GUESTS['guest-alice'].eventsInvited,
+      eventsAttending: ['event-ceremony'],
+      eventsRegretting: ['event-brunch'],
+      dinnerChoice: 'Seafood',
+      vaxRequirementDisposition: 'Accepted',
+    })
+
+    try {
+      await page.getByRole('tab', { name: 'Guests' }).click()
+      const cell = page.locator(
+        '[role="row"][data-id="guest-alice"] [data-field="lastName"]'
+      )
+      await cell.dblclick()
+      await page.keyboard.press('ControlOrMeta+A')
+      await page.keyboard.type('Andersonedited')
+      await page.keyboard.press('Enter')
+
+      await expect
+        .poll(async () => (await alice.get()).get('lastName'))
+        .toBe('Andersonedited')
+      expect((await alice.get()).data()).toEqual({
+        ...before,
+        lastName: 'Andersonedited',
+      })
+    } finally {
+      // e2e state is seeded once per run: put Alice back for later tests
+      await alice.set(GUESTS['guest-alice'])
+    }
   })
 })

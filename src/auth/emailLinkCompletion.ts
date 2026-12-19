@@ -32,7 +32,6 @@ export const isEmailLinkUrl = (auth: Auth, href: string) =>
 
 const getEmail = () =>
   z
-    .string()
     .email()
     .parse(
       window.localStorage.getItem('emailForSignIn') ??

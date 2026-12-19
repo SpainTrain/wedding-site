@@ -1,5 +1,33 @@
 import { z } from 'zod'
 
+/**
+ * Builds the schema used for PARTIAL writes (Firestore updates, `toFirestore`).
+ *
+ * zod 4 applies `.default()` values inside `.partial()` / `.optional()`, so a
+ * plain `X.partial().parse({ a: 1 })` would add every defaulted key and a
+ * subsequent `updateDoc` would overwrite those fields in Firestore. (zod 3
+ * left omitted keys out.) This strips each field's `.default()` before making
+ * it optional, preserving the zod 3 behavior: omitted keys stay omitted.
+ */
+type StripDefault<T> = T extends z.ZodDefault<infer Inner> ? Inner : T
+export const partialWithoutDefaults = <S extends Record<string, z.ZodType>>(
+  schema: z.ZodObject<S>,
+) => {
+  const shape: Record<string, z.ZodType> = {}
+  for (const [key, field] of Object.entries(
+    schema.shape as Record<string, z.ZodType>,
+  )) {
+    const base =
+      field instanceof z.ZodDefault
+        ? (field.removeDefault() as z.ZodType)
+        : field
+    shape[key] = base.optional()
+  }
+  return z.object(shape) as unknown as z.ZodObject<{
+    [K in keyof S]: z.ZodOptional<StripDefault<S[K]>>
+  }>
+}
+
 export const StreetViewStaticReqCallBody = z.object({
   location: z.string(),
 })
@@ -45,7 +73,7 @@ export const LodgingBooking = z.object({
 export const InviteeRecordData = z.object({
   name: z.string(),
   addressee: z.string(),
-  email: z.string().email(),
+  email: z.email(),
   mobile: z.string(),
   street: z.string(),
   unit: z.string().optional(),
@@ -79,12 +107,12 @@ export const VaxReqDisposition = z.enum([
 export const GuestRecordData = z.object({
   firstName: z.string(),
   lastName: z.string(),
-  email: z.string().email(),
+  email: z.email(),
   mobile: z.string(),
   inviteeId: z.string().min(1),
-  eventsInvited: z.array(z.string().min(1)).default([]).optional(),
-  eventsAttending: z.array(z.string().min(1)).default([]).optional(),
-  eventsRegretting: z.array(z.string().min(1)).default([]).optional(),
+  eventsInvited: z.array(z.string().min(1)).optional(),
+  eventsAttending: z.array(z.string().min(1)).optional(),
+  eventsRegretting: z.array(z.string().min(1)).optional(),
   vaxRequirementDisposition: VaxReqDisposition.default('Unviewed'),
   dinnerChoice: FoodDisposition.default('Not Yet Selected'),
   foodRestrictions: z.string().optional(),
@@ -111,7 +139,7 @@ export const EventRecordData = z.object({
   imageUrl: z.string().optional(),
   shuttle: z.string().optional(),
 
-  allGuestsInvited: z.boolean().default(false).optional(),
+  allGuestsInvited: z.boolean().optional(),
 })
 
 export const EventRecord = EventRecordData.extend({

@@ -6,9 +6,9 @@ export const Claims = z.object({
 
 export const AppUser = z.object({
   id: z.string(),
-  email: z.string().email(),
+  email: z.email(),
   mobile: z.string().optional(),
-  photoURL: z.string().url().optional(),
+  photoURL: z.url().optional(),
   displayName: z.string().optional(),
   token: z.string(),
   claims: Claims,

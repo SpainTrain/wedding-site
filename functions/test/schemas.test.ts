@@ -100,8 +100,8 @@ describe('enums', () => {
     expect(err.issues).toHaveLength(1)
     expect(err.issues[0].path).toEqual([])
     // Issue code name differs across zod majors ("invalid_enum_value" in v3,
-    // "invalid_value" in v4); this pins the v3 shape deliberately.
-    expect(err.issues[0].code).toBe('invalid_enum_value')
+    // "invalid_value" in v4); this pins the v4 shape.
+    expect(err.issues[0].code).toBe('invalid_value')
   })
 })
 
@@ -113,14 +113,18 @@ describe('StreetViewStatic bodies', () => {
     const err = failure(() => StreetViewStaticReqCallBody.parse({}))
     expect(err.issues[0].path).toEqual(['location'])
     expect(err.issues[0].code).toBe('invalid_type')
-    expect(err.issues[0].message).toBe('Required')
+    expect(err.issues[0].message).toBe(
+      'Invalid input: expected string, received undefined',
+    )
   })
 
   it('rejects a non-string location', () => {
     const err = failure(() =>
-      StreetViewStaticReqCallBody.parse({ location: 5 })
+      StreetViewStaticReqCallBody.parse({ location: 5 }),
     )
-    expect(err.issues[0].message).toBe('Expected string, received number')
+    expect(err.issues[0].message).toBe(
+      'Invalid input: expected string, received number',
+    )
   })
 
   it('strips unknown keys by default', () => {
@@ -168,21 +172,23 @@ describe('InviteeRecordData', () => {
   it('applies the default when a defaulted key is explicitly undefined', () => {
     expect(
       InviteeRecordData.parse({ ...validInvitee, guestCount: undefined })
-        .guestCount
+        .guestCount,
     ).toBe(2)
   })
 
   it('does not apply a default for null', () => {
     const err = failure(() =>
-      InviteeRecordData.parse({ ...validInvitee, guestCount: null })
+      InviteeRecordData.parse({ ...validInvitee, guestCount: null }),
     )
     expect(err.issues[0].path).toEqual(['guestCount'])
-    expect(err.issues[0].message).toBe('Expected number, received null')
+    expect(err.issues[0].message).toBe(
+      'Invalid input: expected number, received null',
+    )
   })
 
   it('does not coerce types (numeric string guestCount fails)', () => {
     expect(
-      InviteeRecordData.safeParse({ ...validInvitee, guestCount: '3' }).success
+      InviteeRecordData.safeParse({ ...validInvitee, guestCount: '3' }).success,
     ).toBe(false)
   })
 
@@ -191,16 +197,16 @@ describe('InviteeRecordData', () => {
     expect('junk' in parsed).toBe(false)
   })
 
-  it('validates email format with the exact v3 message', () => {
+  it('validates email format with the exact v4 message', () => {
     const err = failure(() =>
-      InviteeRecordData.parse({ ...validInvitee, email: 'not-an-email' })
+      InviteeRecordData.parse({ ...validInvitee, email: 'not-an-email' }),
     )
     expect(err.issues).toHaveLength(1)
     expect(err.issues[0]).toMatchObject({
-      code: 'invalid_string',
-      validation: 'email',
+      code: 'invalid_format',
+      format: 'email',
       path: ['email'],
-      message: 'Invalid email',
+      message: 'Invalid email address',
     })
   })
 
@@ -214,7 +220,7 @@ describe('InviteeRecordData', () => {
     ['empty', '', false],
   ])('email %s (%s) -> valid=%s', (_label, email, ok) => {
     expect(
-      InviteeRecordData.safeParse({ ...validInvitee, email }).success
+      InviteeRecordData.safeParse({ ...validInvitee, email }).success,
     ).toBe(ok)
   })
 
@@ -235,22 +241,31 @@ describe('InviteeRecordData', () => {
 
   it('flatten() groups messages by field', () => {
     const err = failure(() => InviteeRecordData.parse({ name: 1 }))
-    const flat = err.flatten()
+    const flat = err.flatten() as {
+      formErrors: string[]
+      fieldErrors: Record<string, string[]>
+    }
     expect(flat.formErrors).toEqual([])
-    expect(flat.fieldErrors.name).toEqual(['Expected string, received number'])
-    expect(flat.fieldErrors.email).toEqual(['Required'])
+    expect(flat.fieldErrors.name).toEqual([
+      'Invalid input: expected string, received number',
+    ])
+    expect(flat.fieldErrors.email).toEqual([
+      'Invalid input: expected string, received undefined',
+    ])
   })
 
   it('rejects a bad overallRsvp', () => {
     const err = failure(() =>
-      InviteeRecordData.parse({ ...validInvitee, overallRsvp: 'Maybe' })
+      InviteeRecordData.parse({ ...validInvitee, overallRsvp: 'Maybe' }),
     )
     expect(err.issues[0].path).toEqual(['overallRsvp'])
   })
 
   it('rejects non-object input', () => {
     const err = failure(() => InviteeRecordData.parse('nope'))
-    expect(err.issues[0].message).toBe('Expected object, received string')
+    expect(err.issues[0].message).toBe(
+      'Invalid input: expected object, received string',
+    )
   })
 
   it('validates nested lodgingBooking with dates', () => {
@@ -261,16 +276,18 @@ describe('InviteeRecordData', () => {
     }
     expect(
       InviteeRecordData.parse({ ...validInvitee, lodgingBooking })
-        .lodgingBooking
+        .lodgingBooking,
     ).toEqual(lodgingBooking)
     const err = failure(() =>
       InviteeRecordData.parse({
         ...validInvitee,
         lodgingBooking: { ...lodgingBooking, startDate: '2025-06-01' },
-      })
+      }),
     )
     expect(err.issues[0].path).toEqual(['lodgingBooking', 'startDate'])
-    expect(err.issues[0].message).toBe('Expected date, received string')
+    expect(err.issues[0].message).toBe(
+      'Invalid input: expected date, received string',
+    )
   })
 
   it('infers a type usable for firestore records', () => {
@@ -290,7 +307,9 @@ describe('LodgingBooking', () => {
     expect(r.success).toBe(false)
     if (!r.success) {
       expect(r.error.issues[0].path).toEqual(['startDate'])
-      expect(r.error.issues[0].message).toBe('Invalid date')
+      expect(r.error.issues[0].message).toBe(
+        'Invalid input: expected date, received Date',
+      )
     }
   })
 })
@@ -331,18 +350,18 @@ describe('GuestRecordData', () => {
 
   it('rejects empty-string event ids with the min(1) message and index path', () => {
     const err = failure(() =>
-      GuestRecordData.parse({ ...validGuest, eventsInvited: ['e1', ''] })
+      GuestRecordData.parse({ ...validGuest, eventsInvited: ['e1', ''] }),
     )
     expect(err.issues[0]).toMatchObject({
       code: 'too_small',
       path: ['eventsInvited', 1],
-      message: 'String must contain at least 1 character(s)',
+      message: 'Too small: expected string to have >=1 characters',
     })
   })
 
   it('rejects empty inviteeId', () => {
     const err = failure(() =>
-      GuestRecordData.parse({ ...validGuest, inviteeId: '' })
+      GuestRecordData.parse({ ...validGuest, inviteeId: '' }),
     )
     expect(err.issues[0]).toMatchObject({
       code: 'too_small',
@@ -353,7 +372,7 @@ describe('GuestRecordData', () => {
   it('foodRestrictions is optional free text', () => {
     expect(
       GuestRecordData.parse({ ...validGuest, foodRestrictions: 'nuts' })
-        .foodRestrictions
+        .foodRestrictions,
     ).toBe('nuts')
     expect('foodRestrictions' in GuestRecordData.parse(validGuest)).toBe(false)
   })
@@ -361,19 +380,19 @@ describe('GuestRecordData', () => {
   it('rejects unknown dinner choice and vax disposition', () => {
     expect(
       GuestRecordData.safeParse({ ...validGuest, dinnerChoice: 'Steak' })
-        .success
+        .success,
     ).toBe(false)
     expect(
       GuestRecordData.safeParse({
         ...validGuest,
         vaxRequirementDisposition: 'Maybe',
-      }).success
+      }).success,
     ).toBe(false)
   })
 
   it('validates email', () => {
     expect(
-      GuestRecordData.safeParse({ ...validGuest, email: 'x' }).success
+      GuestRecordData.safeParse({ ...validGuest, email: 'x' }).success,
     ).toBe(false)
   })
 
@@ -393,7 +412,7 @@ describe('EventRecordData', () => {
 
   it('rejects empty dressCode (min(1) precedes default)', () => {
     const err = failure(() =>
-      EventRecordData.parse({ ...validEvent, dressCode: '' })
+      EventRecordData.parse({ ...validEvent, dressCode: '' }),
     )
     expect(err.issues[0].path).toEqual(['dressCode'])
     expect(err.issues[0].code).toBe('too_small')
@@ -404,10 +423,12 @@ describe('EventRecordData', () => {
       EventRecordData.parse({
         ...validEvent,
         startDateTime: '2025-06-01T23:00:00Z',
-      })
+      }),
     )
     expect(err.issues[0].path).toEqual(['startDateTime'])
-    expect(err.issues[0].message).toBe('Expected date, received string')
+    expect(err.issues[0].message).toBe(
+      'Invalid input: expected date, received string',
+    )
   })
 
   it('reports nested location errors with full path', () => {
@@ -415,7 +436,7 @@ describe('EventRecordData', () => {
       EventRecordData.parse({
         ...validEvent,
         location: { street: 's', city: 'c', state: 'st' },
-      })
+      }),
     )
     expect(err.issues.map((i) => i.path)).toEqual([['location', 'postal']])
   })
@@ -448,7 +469,9 @@ describe('parse / safeParse API surface', () => {
     expect(bad.success).toBe(false)
     if (!bad.success) {
       expect(bad.error).toBeInstanceOf(ZodError)
-      expect(bad.error.issues[0].message).toBe('Required')
+      expect(bad.error.issues[0].message).toBe(
+        'Invalid input: expected object, received undefined',
+      )
     }
   })
 })

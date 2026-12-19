@@ -21,6 +21,7 @@ import {
   InviteeRecord,
   InviteeRecordData,
   LodgingBooking,
+  partialWithoutDefaults,
 } from '../functions/src/schemas'
 import {
   inviteesCollName,
@@ -39,7 +40,9 @@ type LodgingBookingType = z.infer<typeof LodgingBooking>
 
 const inviteeConverter: FirestoreDataConverter<InviteeRecordType> = {
   toFirestore: (invitee: WithFieldValue<InviteeRecordType>): DocumentData =>
-    InviteeRecordData.partial().parse(omitBy(invitee, isUndefined)),
+    partialWithoutDefaults(InviteeRecordData).parse(
+      omitBy(invitee, isUndefined)
+    ),
   fromFirestore: (
     snapshot: QueryDocumentSnapshot,
     options: SnapshotOptions
@@ -81,7 +84,7 @@ export const getInviteeDoc = (id: string) =>
 
 const guestConverter: FirestoreDataConverter<GuestRecordType> = {
   toFirestore: (guest: WithFieldValue<GuestRecordType>): DocumentData =>
-    GuestRecordData.partial().parse(omitBy(guest, isUndefined)),
+    partialWithoutDefaults(GuestRecordData).parse(omitBy(guest, isUndefined)),
   fromFirestore: (
     snapshot: QueryDocumentSnapshot,
     options: SnapshotOptions

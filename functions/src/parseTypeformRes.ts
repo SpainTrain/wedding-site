@@ -13,7 +13,7 @@ const TFAnswerName = z.object({
 })
 const TFAnswerEmail = z.object({
   type: z.literal('email'),
-  email: z.string().email(),
+  email: z.email(),
   field: z.object({
     id: z.string(),
     type: z.literal('email'),
