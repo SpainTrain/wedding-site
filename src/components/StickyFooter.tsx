@@ -7,7 +7,12 @@ import Link from '@mui/material/Link'
 
 function Copyright() {
   return (
-    <Typography variant="body2" color="text.secondary">
+    <Typography
+      variant="body2"
+      sx={{
+        color: 'text.secondary',
+      }}
+    >
       {'Copyright © '}
       <Link color="inherit" href="https://mui.com/">
         {'Your Website'}

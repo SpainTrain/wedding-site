@@ -187,12 +187,13 @@ export const EventFormDialog = ({
         <Divider>{'Event Photo'}</Divider>
         <Grid container>
           <Grid
-            item
-            xs={12}
-            md={6}
             sx={{
               display: 'flex',
               justifyContent: 'center',
+            }}
+            size={{
+              xs: 12,
+              md: 6,
             }}
           >
             <Card sx={{ width: 345, mt: 1 }}>
@@ -209,12 +210,13 @@ export const EventFormDialog = ({
             </Card>
           </Grid>
           <Grid
-            item
-            xs={12}
-            md={6}
             sx={{
               display: 'flex',
               justifyContent: 'center',
+            }}
+            size={{
+              xs: 12,
+              md: 6,
             }}
           >
             <Card elevation={isDragActive ? 24 : 1}>
@@ -254,8 +256,19 @@ export const EventFormDialog = ({
         <LocalizationProvider dateAdapter={AdapterDateFnsV2}>
           <DialogContent>
             <Divider variant="middle">{'Event Info'}</Divider>
-            <Grid container justifyContent="center" spacing={2}>
-              <Grid item xs={12} md={6}>
+            <Grid
+              container
+              spacing={2}
+              sx={{
+                justifyContent: 'center',
+              }}
+            >
+              <Grid
+                size={{
+                  xs: 12,
+                  md: 6,
+                }}
+              >
                 <Controller
                   name="name"
                   control={control}
@@ -332,7 +345,12 @@ export const EventFormDialog = ({
                   )}
                 />
               </Grid>
-              <Grid item xs={12} md={6}>
+              <Grid
+                size={{
+                  xs: 12,
+                  md: 6,
+                }}
+              >
                 <Controller
                   name="description"
                   control={control}
@@ -352,7 +370,12 @@ export const EventFormDialog = ({
                   )}
                 />
               </Grid>
-              <Grid item xs={12} md={4}>
+              <Grid
+                size={{
+                  xs: 12,
+                  md: 4,
+                }}
+              >
                 <Controller
                   name="dressCode"
                   control={control}
@@ -370,9 +393,14 @@ export const EventFormDialog = ({
                   )}
                 />
               </Grid>
-              <Grid item xs={12} md={8}>
+              <Grid
+                size={{
+                  xs: 12,
+                  md: 8,
+                }}
+              >
                 <Grid container>
-                  <Grid item xs={2}>
+                  <Grid size={2}>
                     <FormControlLabel
                       control={
                         <Switch
@@ -384,7 +412,7 @@ export const EventFormDialog = ({
                       labelPlacement="top"
                     />
                   </Grid>
-                  <Grid item xs={10}>
+                  <Grid size={10}>
                     <Controller
                       name="shuttle"
                       control={control}
@@ -405,10 +433,15 @@ export const EventFormDialog = ({
                   </Grid>
                 </Grid>
               </Grid>
-              <Grid item xs={12}>
+              <Grid size={12}>
                 <Divider variant="middle">{'Location'}</Divider>
               </Grid>
-              <Grid item xs={12} md={8}>
+              <Grid
+                size={{
+                  xs: 12,
+                  md: 8,
+                }}
+              >
                 <Controller
                   name="locationName"
                   control={control}
@@ -426,7 +459,12 @@ export const EventFormDialog = ({
                   )}
                 />
               </Grid>
-              <Grid item xs={12} md={8}>
+              <Grid
+                size={{
+                  xs: 12,
+                  md: 8,
+                }}
+              >
                 <Controller
                   name="location.street"
                   control={control}
@@ -444,7 +482,12 @@ export const EventFormDialog = ({
                   )}
                 />
               </Grid>
-              <Grid item xs={12} md={5}>
+              <Grid
+                size={{
+                  xs: 12,
+                  md: 5,
+                }}
+              >
                 <Controller
                   name="location.city"
                   control={control}
@@ -462,7 +505,12 @@ export const EventFormDialog = ({
                   )}
                 />
               </Grid>
-              <Grid item xs={6} md={1}>
+              <Grid
+                size={{
+                  xs: 6,
+                  md: 1,
+                }}
+              >
                 <Controller
                   name="location.state"
                   control={control}
@@ -480,7 +528,12 @@ export const EventFormDialog = ({
                   )}
                 />
               </Grid>
-              <Grid item xs={6} md={2}>
+              <Grid
+                size={{
+                  xs: 6,
+                  md: 2,
+                }}
+              >
                 <Controller
                   name="location.postal"
                   control={control}

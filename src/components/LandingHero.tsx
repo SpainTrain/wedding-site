@@ -79,7 +79,7 @@ export const LandingHero = () => {
         alt="increase priority"
       />
       <Box sx={{ textAlign: 'center' }}>
-        <Typography color="inherit" align="center" variant="h2">
+        <Typography align="center" variant="h2" sx={{ color: 'inherit' }}>
           {'10 September 2022'}
         </Typography>
         <Box sx={{ mt: 4 }}>
@@ -101,7 +101,11 @@ export const LandingHero = () => {
         </Box>
       </Box>
       <Box>
-        <Typography color="inherit" align="center" variant="h3" sx={{ pb: 2 }}>
+        <Typography
+          align="center"
+          variant="h3"
+          sx={{ pb: 2, color: 'inherit' }}
+        >
           {'Wintergreen Resort, Virginia'}
         </Typography>
       </Box>

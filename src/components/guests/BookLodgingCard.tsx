@@ -162,8 +162,14 @@ export const BookLodgingCard = ({
         {/* eslint-disable-next-line @typescript-eslint/no-misused-promises */}
         <form autoComplete="off" onSubmit={handleSubmit(onSubmit)}>
           <LocalizationProvider dateAdapter={AdapterDateFnsV2}>
-            <Grid container justifyContent="center" spacing={2}>
-              <Grid item xs={12}>
+            <Grid
+              container
+              spacing={2}
+              sx={{
+                justifyContent: 'center',
+              }}
+            >
+              <Grid size={12}>
                 <Controller
                   name="lodgingChoice"
                   control={control}
@@ -183,12 +189,7 @@ export const BookLodgingCard = ({
                           console.log('newValue', newValue)
 
                           if (newValue !== null) {
-                            setValue(
-                              'lodgingChoice',
-                              newValue.target.value as unknown as z.infer<
-                                typeof LodgingOptions
-                              >
-                            )
+                            setValue('lodgingChoice', newValue.target.value)
                           }
                         }}
                       >

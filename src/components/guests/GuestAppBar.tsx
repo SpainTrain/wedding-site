@@ -145,7 +145,13 @@ export const GuestAppBar = <TPage extends string>({
                   disabled={page === activePage}
                   onClick={() => handleNav(page)}
                 >
-                  <Typography textAlign="center">{page}</Typography>
+                  <Typography
+                    sx={{
+                      textAlign: 'center',
+                    }}
+                  >
+                    {page}
+                  </Typography>
                 </MenuItem>
               ))}
             </Menu>
@@ -192,10 +198,22 @@ export const GuestAppBar = <TPage extends string>({
               onClose={handleCloseUserMenu}
             >
               <MenuItem onClick={handleChangeAvatar}>
-                <Typography textAlign="center">{'Update Avatar'}</Typography>
+                <Typography
+                  sx={{
+                    textAlign: 'center',
+                  }}
+                >
+                  {'Update Avatar'}
+                </Typography>
               </MenuItem>
               <MenuItem onClick={handleLogout}>
-                <Typography textAlign="center">{'Logout'}</Typography>
+                <Typography
+                  sx={{
+                    textAlign: 'center',
+                  }}
+                >
+                  {'Logout'}
+                </Typography>
               </MenuItem>
 
               {renderIf(size(otherGuestsSameEmail) > 0)(() => (
@@ -204,7 +222,13 @@ export const GuestAppBar = <TPage extends string>({
 
               {otherGuestsSameEmail.map(({ displayName, guestId }) => (
                 <MenuItem key={guestId} onClick={handleChangeGuest(guestId)}>
-                  <Typography textAlign="center">{displayName}</Typography>
+                  <Typography
+                    sx={{
+                      textAlign: 'center',
+                    }}
+                  >
+                    {displayName}
+                  </Typography>
                 </MenuItem>
               ))}
             </Menu>

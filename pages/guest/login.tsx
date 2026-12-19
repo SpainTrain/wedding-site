@@ -83,10 +83,6 @@ const Home: NextPage = () => {
         <Grid container component="main" sx={{ height: '100vh' }}>
           <CssBaseline />
           <Grid
-            item
-            xs={false}
-            sm={4}
-            md={7}
             sx={{
               backgroundImage: `url(${backgroundImageUrl})`,
               backgroundRepeat: 'no-repeat',
@@ -99,15 +95,21 @@ const Home: NextPage = () => {
               filter:
                 'blur(0.05rem) saturate(1.2) sepia(0.3) brightness(0.8) contrast(1.3)',
             }}
+            size={{
+              xs: false,
+              sm: 4,
+              md: 7,
+            }}
           />
           <Grid
-            item
-            xs={12}
-            sm={8}
-            md={5}
             component={Paper}
             elevation={6}
             square
+            size={{
+              xs: 12,
+              sm: 8,
+              md: 5,
+            }}
           >
             <Box
               sx={{

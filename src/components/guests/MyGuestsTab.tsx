@@ -28,12 +28,18 @@ export const MyGuestsTab = ({
 
   return (
     <Grid container spacing={2}>
-      <Grid item xs={12}>
+      <Grid size={12}>
         <Typography variant="h2">{'Guests'}</Typography>
       </Grid>
 
       {map([guestRecord, ...inviteesGuests], (g) => (
-        <Grid item xs={12} md={6} key={g.id}>
+        <Grid
+          key={g.id}
+          size={{
+            xs: 12,
+            md: 6,
+          }}
+        >
           <ChooseFoodCard
             name={`${g.firstName} ${g.lastName}`}
             email={g.email}
@@ -45,7 +51,12 @@ export const MyGuestsTab = ({
       ))}
 
       {renderIf(canAddMoreGuests)(() => (
-        <Grid item xs={12} md={6}>
+        <Grid
+          size={{
+            xs: 12,
+            md: 6,
+          }}
+        >
           <Card>
             <AddGuestCard inviteeId={inviteeRecord.id} />
           </Card>

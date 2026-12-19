@@ -114,9 +114,6 @@ export const ChooseFoodCard = ({
             <ListItemIcon>{vegSelected ? '✅' : '🍆'}</ListItemIcon>
             <ListItemText
               primary="Vegetarian: Eggplant au Poivre"
-              primaryTypographyProps={{
-                fontWeight: vegSelected ? 'bold' : 'normal',
-              }}
               secondary={
                 <>
                   <Typography variant="body2" component="div">
@@ -127,8 +124,14 @@ export const ChooseFoodCard = ({
                   </Typography>
                 </>
               }
-              secondaryTypographyProps={{
-                component: 'div',
+              slotProps={{
+                primary: {
+                  fontWeight: vegSelected ? 'bold' : 'normal',
+                },
+
+                secondary: {
+                  component: 'div',
+                },
               }}
             />
           </ListItemButton>
@@ -142,12 +145,14 @@ export const ChooseFoodCard = ({
             <ListItemIcon>{seafoodSelected ? '✅' : '🦀'}</ListItemIcon>
             <ListItemText
               primary="Seafood: Crab Cakes"
-              primaryTypographyProps={{
-                fontWeight: seafoodSelected ? 'bold' : 'normal',
-              }}
               secondary={
                 <Typography variant="body2">{'Lemon caper sauce'}</Typography>
               }
+              slotProps={{
+                primary: {
+                  fontWeight: seafoodSelected ? 'bold' : 'normal',
+                },
+              }}
             />
           </ListItemButton>
         </ListItem>
@@ -160,9 +165,6 @@ export const ChooseFoodCard = ({
             <ListItemIcon>{meatSelected ? '✅' : '🍗'}</ListItemIcon>
             <ListItemText
               primary="Meat: Stuffed Chicken"
-              primaryTypographyProps={{
-                fontWeight: meatSelected ? 'bold' : 'normal',
-              }}
               secondary={
                 <>
                   <Typography variant="body2" component="div">
@@ -173,8 +175,14 @@ export const ChooseFoodCard = ({
                   </Typography>
                 </>
               }
-              secondaryTypographyProps={{
-                component: 'div',
+              slotProps={{
+                primary: {
+                  fontWeight: meatSelected ? 'bold' : 'normal',
+                },
+
+                secondary: {
+                  component: 'div',
+                },
               }}
             />
           </ListItemButton>
@@ -183,25 +191,27 @@ export const ChooseFoodCard = ({
 
       <Divider />
       <Grid container sx={{ mt: 2 }}>
-        <Grid item xs={12}>
+        <Grid size={12}>
           <TextField
             label="Dietary Restrictions"
             multiline
             value={dietaryRestrictions}
             onChange={handleDietaryRestrictionsChange}
             fullWidth
-            InputProps={{
-              endAdornment: renderIf(
-                restrictionsAreSaved || isRestrictionSaving
-              )(() => (
-                <InputAdornment position="end">
-                  {isRestrictionSaving ? (
-                    <CircularProgress size={20} />
-                  ) : (
-                    <CheckCircleOutlineIcon color="success" />
-                  )}
-                </InputAdornment>
-              )),
+            slotProps={{
+              input: {
+                endAdornment: renderIf(
+                  restrictionsAreSaved || isRestrictionSaving
+                )(() => (
+                  <InputAdornment position="end">
+                    {isRestrictionSaving ? (
+                      <CircularProgress size={20} />
+                    ) : (
+                      <CheckCircleOutlineIcon color="success" />
+                    )}
+                  </InputAdornment>
+                )),
+              },
             }}
           />
         </Grid>
