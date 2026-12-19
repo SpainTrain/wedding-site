@@ -68,7 +68,7 @@
     "@types/common-tags": "1.8.4",
     "@types/gravatar": "1.8.6",
     "@types/jest": "30.0.0",
-    "@types/lodash": "4.14.182",
+    "@types/lodash": "4.17.28",
     "@types/luxon": "3.7.1",
     "@types/node": "20.19.43",
     "@types/parse-full-name": "1.2.5",
