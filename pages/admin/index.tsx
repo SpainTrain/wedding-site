@@ -5,7 +5,7 @@ import React, { useEffect } from 'react'
 import { useCollectionData } from 'react-firebase-hooks/firestore'
 import { FirestoreError } from 'firebase/firestore'
 import { useRollbarPerson } from '@rollbar/react'
-import * as FullStory from '@fullstory/browser'
+import { FullStory } from '@fullstory/browser'
 
 import {
   getEventCollection,
@@ -43,7 +43,7 @@ const AdminHome: NextPage = () => {
   // For Rollbar/FS/etc. - The User
   useRollbarPerson(user ?? {})
   if (typeof window !== 'undefined' && user !== null) {
-    FullStory.identify(user.id, user)
+    FullStory('setIdentity', { uid: user.id, properties: user })
   }
 
   // Navigation via tabs

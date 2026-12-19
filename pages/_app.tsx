@@ -7,7 +7,7 @@ import CssBaseline from '@mui/material/CssBaseline'
 
 import { CacheProvider, EmotionCache } from '@emotion/react'
 import { Provider, ErrorBoundary } from '@rollbar/react'
-import * as FullStory from '@fullstory/browser'
+import { init as initFullStory } from '@fullstory/browser'
 
 import { theme } from '../src'
 import createEmotionCache from '../src/createEmotionCache'
@@ -26,7 +26,7 @@ const rollbarConfig = {
 
 // FULLSTORY!!
 if (typeof window !== 'undefined') {
-  FullStory.init({ orgId: 'o-1BXF1K-na1' })
+  initFullStory({ orgId: 'o-1BXF1K-na1' })
 }
 
 // Client-side cache, shared for the whole session of the user in the browser.

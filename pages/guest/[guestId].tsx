@@ -2,7 +2,7 @@ import Head from 'next/head'
 import { useRouter } from 'next/router'
 import React, { useCallback, useEffect, useState } from 'react'
 import { useRollbarPerson } from '@rollbar/react'
-import * as FullStory from '@fullstory/browser'
+import { FullStory } from '@fullstory/browser'
 import {
   useDocumentData,
   useCollectionData,
@@ -89,7 +89,7 @@ const InviteeGuestView = () => {
   // For Rollbar/FS/etc. - The User
   useRollbarPerson(user ?? {})
   if (typeof window !== 'undefined' && user !== null) {
-    FullStory.identify(user.id, user)
+    FullStory('setIdentity', { uid: user.id, properties: user })
   }
 
   // Get the data

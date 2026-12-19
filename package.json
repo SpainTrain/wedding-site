@@ -28,7 +28,7 @@
     "@emotion/react": "11.9.3",
     "@emotion/server": "11.4.0",
     "@emotion/styled": "11.9.3",
-    "@fullstory/browser": "1.6.1",
+    "@fullstory/browser": "2.1.2",
     "@mui/icons-material": "5.10.2",
     "@mui/lab": "5.0.0-alpha.173",
     "@mui/material": "5.16.7",
