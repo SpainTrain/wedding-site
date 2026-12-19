@@ -41,6 +41,6 @@
   },
   "private": true,
   "overrides": {
-    "@firebase/database-types": "1.0.22"
+    "@firebase/database-types": "1.0.23"
   }
 }
