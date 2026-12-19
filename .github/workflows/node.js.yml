@@ -58,11 +58,11 @@ jobs:
       # Boot the production build in headless Chromium (hermetic: no network)
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run test:smoke
-      # functions/ deploys on Node 22 (firebase-admin 14 requires >=22)
-      - name: Use Node.js 22.x for functions
+      # functions/ deploys as 2nd gen on Node 24 (engines.node "24")
+      - name: Use Node.js 24.x for functions
         uses: actions/setup-node@v7
         with:
-          node-version: 22.x
+          node-version: 24.x
           cache: 'npm'
           cache-dependency-path: functions/package-lock.json
       - run: cd functions && npm ci

@@ -3,14 +3,15 @@ import * as url from 'url'
 
 import { z } from 'zod'
 import { defineSecret } from 'firebase-functions/params'
+import type { CallableRequest } from 'firebase-functions/v2/https'
 
 import {
   StreetViewStaticReqCallBody,
   StreetViewStaticResCallBody,
 } from './schemas'
 
-const googleApiKey = defineSecret('GOOGLE_API_KEY')
-const googleSigningSecret = defineSecret('GOOGLE_SIGNING_SECRET')
+export const googleApiKey = defineSecret('GOOGLE_API_KEY')
+export const googleSigningSecret = defineSecret('GOOGLE_SIGNING_SECRET')
 
 /**
  * Convert from 'web safe' base64 to true base64.
@@ -73,9 +74,9 @@ function sign(path: string, secret: string) {
 }
 
 export const getStreetViewStaticUrl = (
-  data: z.infer<typeof StreetViewStaticReqCallBody>
+  request: CallableRequest<z.infer<typeof StreetViewStaticReqCallBody>>
 ): z.infer<typeof StreetViewStaticResCallBody> => {
-  const { location } = StreetViewStaticReqCallBody.parse(data)
+  const { location } = StreetViewStaticReqCallBody.parse(request.data)
   const encodedLocation = encodeURIComponent(location)
   const unsignedUrl = `https://maps.googleapis.com/maps/api/streetview?size=400x400&location=${encodedLocation}&fov=80&heading=70&pitch=0&key=${googleApiKey.value()}`
 

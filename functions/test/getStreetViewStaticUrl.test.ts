@@ -11,11 +11,16 @@ jest.mock('firebase-functions/params', () => ({
       ({
         GOOGLE_API_KEY: 'TEST_API_KEY',
         GOOGLE_SIGNING_SECRET: '-_-_-_-_-_-_-_-_-_-_-w==',
-      }[name]),
+      })[name],
   }),
 }))
 
-import { getStreetViewStaticUrl } from '../src/getStreetViewStaticUrl'
+import { getStreetViewStaticUrl as handler } from '../src/getStreetViewStaticUrl'
+
+// v2 callables receive a CallableRequest; the payload is request.data.
+type Data = Parameters<typeof handler>[0]['data']
+const getStreetViewStaticUrl = (data: unknown) =>
+  handler({ data: data as Data } as Parameters<typeof handler>[0])
 
 const expectedSignature = (pathAndQuery: string) => {
   const key = Buffer.from(
