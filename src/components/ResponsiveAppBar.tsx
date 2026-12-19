@@ -112,7 +112,13 @@ export const ResponsiveAppBar = <TPage extends string>({
                   disabled={page === activePage}
                   onClick={() => handleNav(page)}
                 >
-                  <Typography textAlign="center">{page}</Typography>
+                  <Typography
+                    sx={{
+                      textAlign: 'center',
+                    }}
+                  >
+                    {page}
+                  </Typography>
                 </MenuItem>
               ))}
             </Menu>
@@ -149,7 +155,13 @@ export const ResponsiveAppBar = <TPage extends string>({
               onClose={handleCloseUserMenu}
             >
               <MenuItem onClick={handleLogout}>
-                <Typography textAlign="center">{'Logout'}</Typography>
+                <Typography
+                  sx={{
+                    textAlign: 'center',
+                  }}
+                >
+                  {'Logout'}
+                </Typography>
               </MenuItem>
             </Menu>
           </Box>

@@ -25,6 +25,7 @@ import {
   LinearProgress,
   List,
   ListItem,
+  ListItemButton,
   ListItemIcon,
   ListItemText,
   Switch,
@@ -193,8 +194,10 @@ export const EventInviteTransferList = ({
               numberOfChecked(items) !== 0
             }
             disabled={items.length === 0 || loading || allGuestsInvited}
-            inputProps={{
-              'aria-label': 'all items selected',
+            slotProps={{
+              input: {
+                'aria-label': 'all items selected',
+              },
             }}
           />
         }
@@ -222,10 +225,9 @@ export const EventInviteTransferList = ({
           const labelId = `transfer-list-all-item-${guestId}-label`
 
           return (
-            <ListItem
+            <ListItemButton
               key={guestId}
               role="listitem"
-              button
               onClick={handleToggle(guestId)}
               disabled={loading || allGuestsInvited}
             >
@@ -235,13 +237,15 @@ export const EventInviteTransferList = ({
                   disabled={allGuestsInvited}
                   tabIndex={-1}
                   disableRipple
-                  inputProps={{
-                    'aria-labelledby': labelId,
+                  slotProps={{
+                    input: {
+                      'aria-labelledby': labelId,
+                    },
                   }}
                 />
               </ListItemIcon>
               <ListItemText id={labelId} primary={guestNameMap[guestId]} />
-            </ListItem>
+            </ListItemButton>
           )
         })}
         <ListItem />
@@ -250,17 +254,30 @@ export const EventInviteTransferList = ({
   )
 
   return (
-    <Grid container spacing={2} justifyContent="center" alignItems="stretch">
-      <Grid item>
+    <Grid
+      container
+      spacing={2}
+      sx={{
+        justifyContent: 'center',
+        alignItems: 'stretch',
+      }}
+    >
+      <Grid>
         {customList('Potential Guests', notInvited, potentialGuestsLoading)}
       </Grid>
 
-      <Grid item alignItems="stretch">
+      <Grid
+        sx={{
+          alignItems: 'stretch',
+        }}
+      >
         <Grid
           container
           direction="column"
-          justifyContent="space-between"
-          sx={{ height: '100%' }}
+          sx={{
+            justifyContent: 'space-between',
+            height: '100%',
+          }}
         >
           <FormControlLabel
             sx={{ mb: 2 }}
@@ -314,7 +331,7 @@ export const EventInviteTransferList = ({
         </Grid>
       </Grid>
 
-      <Grid item>{customList('Invited', invited, invitedLoading)}</Grid>
+      <Grid>{customList('Invited', invited, invitedLoading)}</Grid>
     </Grid>
   )
 }

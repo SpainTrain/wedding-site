@@ -64,8 +64,19 @@ export const AddGuestCard = ({ inviteeId, onCancel }: AddGuestCardProps) => {
       {/* promise must go to onSubmit for this to work... */}
       {/* eslint-disable-next-line @typescript-eslint/no-misused-promises */}
       <form autoComplete="off" onSubmit={handleSubmit(onSubmit)}>
-        <Grid container justifyContent="center" spacing={2}>
-          <Grid item xs={12} md={6}>
+        <Grid
+          container
+          spacing={2}
+          sx={{
+            justifyContent: 'center',
+          }}
+        >
+          <Grid
+            size={{
+              xs: 12,
+              md: 6,
+            }}
+          >
             <Controller
               name="firstName"
               control={control}
@@ -84,7 +95,12 @@ export const AddGuestCard = ({ inviteeId, onCancel }: AddGuestCardProps) => {
               )}
             />
           </Grid>
-          <Grid item xs={12} md={6}>
+          <Grid
+            size={{
+              xs: 12,
+              md: 6,
+            }}
+          >
             <Controller
               name="lastName"
               control={control}
@@ -102,7 +118,12 @@ export const AddGuestCard = ({ inviteeId, onCancel }: AddGuestCardProps) => {
               )}
             />
           </Grid>
-          <Grid item xs={12} md={6}>
+          <Grid
+            size={{
+              xs: 12,
+              md: 6,
+            }}
+          >
             <Controller
               name="email"
               control={control}
@@ -121,7 +142,12 @@ export const AddGuestCard = ({ inviteeId, onCancel }: AddGuestCardProps) => {
               )}
             />
           </Grid>
-          <Grid item xs={12} md={6}>
+          <Grid
+            size={{
+              xs: 12,
+              md: 6,
+            }}
+          >
             <Controller
               name="mobile"
               control={control}

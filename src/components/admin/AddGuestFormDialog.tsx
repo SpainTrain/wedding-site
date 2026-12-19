@@ -105,8 +105,19 @@ export const AddGuestDialog = ({
         <DialogContent>
           {/* <DialogContentText>{'Enter details below'}</DialogContentText> */}
           <Divider variant="middle">{`Guest of ${inviteeName}`}</Divider>
-          <Grid container justifyContent="center" spacing={2}>
-            <Grid item xs={12} md={6}>
+          <Grid
+            container
+            spacing={2}
+            sx={{
+              justifyContent: 'center',
+            }}
+          >
+            <Grid
+              size={{
+                xs: 12,
+                md: 6,
+              }}
+            >
               <Controller
                 name="firstName"
                 control={control}
@@ -125,7 +136,12 @@ export const AddGuestDialog = ({
                 )}
               />
             </Grid>
-            <Grid item xs={12} md={6}>
+            <Grid
+              size={{
+                xs: 12,
+                md: 6,
+              }}
+            >
               <Controller
                 name="lastName"
                 control={control}
@@ -143,7 +159,12 @@ export const AddGuestDialog = ({
                 )}
               />
             </Grid>
-            <Grid item xs={12} md={6}>
+            <Grid
+              size={{
+                xs: 12,
+                md: 6,
+              }}
+            >
               <Controller
                 name="email"
                 control={control}
@@ -162,7 +183,12 @@ export const AddGuestDialog = ({
                 )}
               />
             </Grid>
-            <Grid item xs={12} md={6}>
+            <Grid
+              size={{
+                xs: 12,
+                md: 6,
+              }}
+            >
               <Controller
                 name="mobile"
                 control={control}

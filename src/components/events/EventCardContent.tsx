@@ -23,16 +23,19 @@ const EventCardField = ({
   spacing = 2,
 }: EventCardFieldProps) => (
   <Grid container sx={{ my: spacing }}>
-    <Grid item xs={labelGridWidth}>
+    <Grid size={labelGridWidth}>
       <Typography variant="body2" sx={{ fontWeight: 'bold', float: 'left' }}>
         {`${label}: `}
       </Typography>
     </Grid>
-    <Grid item xs={12 - labelGridWidth}>
+    <Grid size={12 - labelGridWidth}>
       <Typography
         variant="body2"
-        color="text.secondary"
-        sx={{ float: 'left', textAlign: 'left' }}
+        sx={{
+          color: 'text.secondary',
+          float: 'left',
+          textAlign: 'left',
+        }}
       >
         {value}
       </Typography>
@@ -83,7 +86,12 @@ export const EventCardContent = ({
 
       {renderIf(showTimeAndLocation)(() => (
         <Box sx={{ mb: 1 }}>
-          <Typography variant="body2" color="text.secondary">
+          <Typography
+            variant="body2"
+            sx={{
+              color: 'text.secondary',
+            }}
+          >
             {`${location.street}\n${location.city}, ${location.state} ${location.postal}`}
           </Typography>
         </Box>
@@ -103,7 +111,13 @@ export const EventCardContent = ({
           />
         </Box>
       ))}
-      <Typography sx={{ mb: 2 }} variant="body1" color="text.secondary">
+      <Typography
+        variant="body1"
+        sx={{
+          color: 'text.secondary',
+          mb: 2,
+        }}
+      >
         {description}
       </Typography>
 
