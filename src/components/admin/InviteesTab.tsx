@@ -3,7 +3,6 @@ import { identity } from 'lodash'
 import React from 'react'
 
 import {
-  DataGrid,
   GridColDef,
   GridToolbarColumnsButton,
   GridToolbarContainer,
@@ -18,6 +17,7 @@ import {
   InviteeRecord,
   OverallRsvpDisposition,
 } from '../../../functions/src/schemas'
+import { ClientDataGrid } from './ClientDataGrid'
 import { AdminAlert, useAdminAlert } from './AdminAlert'
 import { useUpdateInviteeTableRecord } from './firebase-hooks'
 import {
@@ -99,7 +99,7 @@ export const InviteesTab = ({
   return (
     <Box sx={{ height: '87vh' }}>
       {error ? <Alert severity="error">{error}</Alert> : null}
-      <DataGrid
+      <ClientDataGrid
         apiRef={apiRef}
         loading={loading}
         density="compact"
