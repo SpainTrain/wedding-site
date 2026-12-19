@@ -26,21 +26,6 @@ export const KNOWN_CONSOLE_ERRORS: ReadonlyArray<{
   why: string
 }> = [
   {
-    // Pre-existing on main since the MIT DataGrid swap (#78), dev build only
-    // (React strips warnings in production). The admin page's server-rendered
-    // HTML carries DataGrid's emotion CSS-variable block, which the client
-    // renders differently, so React reports a hydration text mismatch.
-    pattern:
-      /^Warning: Text content did not match\. Server: "%s" Client: "%s"%s \.MuiDataGridVariables/,
-    why: 'DataGrid CSS-variable <style> differs between SSR and client (admin pages)',
-  },
-  {
-    // Pre-existing on main (same admin pages, dev build only): emotion's
-    // SSR-safety lint on a DataGrid / MUI style using :first-child.
-    pattern: /^The pseudo class ":first-child" is potentially unsafe/,
-    why: 'emotion warns about :first-child in server-rendered admin styles',
-  },
-  {
     // Pre-existing on main. The guest login page and /guest redirect to each
     // other while auth state settles (see the PR description); when one
     // client-side navigation supersedes another, Next logs this. Harmless on

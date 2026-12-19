@@ -3,7 +3,6 @@ import { keyBy, identity, countBy, isEmpty, map, omit, pick } from 'lodash'
 import React, { useCallback, useMemo, useState } from 'react'
 
 import {
-  DataGrid,
   GridActionsCellItem,
   GridColDef,
   GridColumnVisibilityModel,
@@ -30,6 +29,7 @@ import {
   VaxReqDisposition,
 } from '../../../functions/src/schemas'
 
+import { ClientDataGrid } from './ClientDataGrid'
 import { AdminAlert, useAdminAlert } from './AdminAlert'
 import { useUpdateGuestTableRecord } from './firebase-hooks'
 import {
@@ -372,7 +372,7 @@ export const GuestsTab = ({
         }}
       >
         {error ? <Alert severity="error">{error}</Alert> : null}
-        <DataGrid
+        <ClientDataGrid
           apiRef={apiRef}
           loading={loading}
           density="compact"
