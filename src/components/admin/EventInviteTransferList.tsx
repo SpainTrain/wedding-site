@@ -273,8 +273,8 @@ export const EventInviteTransferList = ({
       >
         <Grid
           container
-          direction="column"
           sx={{
+            flexDirection: 'column',
             justifyContent: 'space-between',
             height: '100%',
           }}

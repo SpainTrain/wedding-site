@@ -14,7 +14,7 @@ import {
   Divider,
   Typography,
 } from '@mui/material'
-import { HelpOutline as HelpOutlineIcon } from '@mui/icons-material'
+import { HelpOutlined as HelpOutlineIcon } from '@mui/icons-material'
 
 import { useEnsureAdmin } from '../../../src/components/admin/other-hooks'
 import { useRedirectIfNotAuthenticated } from '../../../src/auth/useAuthRedirects'
