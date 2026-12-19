@@ -66,23 +66,11 @@ const summarize = (messages: string[]) => {
   )
 }
 
-/**
- * KNOWN PRE-EXISTING BUG (reported, not fixed here: no src/ changes).
- * src/functions.ts `useGetStreetViewStaticUrl` runs `void load()` with no
- * catch. When the `getStreetViewStatic` callable fails (these tests run
- * without the Functions emulator, so the call is refused), the rejection is
- * unhandled and surfaces as a `pageerror` of FirebaseError("internal").
- * Tolerated *only* if the failing callable request was actually observed in
- * the same test; any other page error still fails the test.
- */
 const STREET_VIEW_FN = '/getStreetViewStatic'
-const isStreetViewRejection = (err: Error) =>
-  err.name === 'FirebaseError' && err.message === 'internal'
 
 type Collected = {
   pageErrors: Error[]
   consoleErrors: string[]
-  streetViewCallFailed: boolean
 }
 
 export const test = base.extend<{ guard: Collected }>({
@@ -91,7 +79,6 @@ export const test = base.extend<{ guard: Collected }>({
       const collected: Collected = {
         pageErrors: [],
         consoleErrors: [],
-        streetViewCallFailed: false,
       }
 
       // context-level, so popups (the Auth emulator's Google widget) count
@@ -113,10 +100,9 @@ export const test = base.extend<{ guard: Collected }>({
       })
 
       // Functions emulator is not started. Mock the one callable the UI uses
-      // (Street View image URL) with a local image: in `next dev`, the
-      // callable's unhandled rejection (see STREET_VIEW_FN note) pops up
-      // Next's error overlay, which then intercepts every click. The failure
-      // path has its own test (street-view.e2e.ts) that doesn't click.
+      // (Street View image URL) with a local image, so the UI's click paths
+      // don't depend on it. The failure path has its own test
+      // (street-view.e2e.ts) that doesn't click.
       await context.route(`**${STREET_VIEW_FN}`, async (route) => {
         const requested = await route
           .request()
@@ -140,10 +126,6 @@ export const test = base.extend<{ guard: Collected }>({
 
       const watch = (p: typeof page) => {
         p.on('pageerror', (err) => collected.pageErrors.push(err))
-        p.on('requestfailed', (r) => {
-          if (r.url().includes(STREET_VIEW_FN))
-            collected.streetViewCallFailed = true
-        })
         p.on('console', (msg) => {
           if (msg.type() === 'error') collected.consoleErrors.push(msg.text())
         })
@@ -167,11 +149,8 @@ export const test = base.extend<{ guard: Collected }>({
           !NETWORK_NOISE.test(text) &&
           !KNOWN_CONSOLE_ERRORS.some(({ pattern }) => pattern.test(text))
       )
-      const unexpectedPageErrors = collected.pageErrors.filter(
-        (err) => !(collected.streetViewCallFailed && isStreetViewRejection(err))
-      )
       expect(
-        unexpectedPageErrors.map((e) => `${e.name}: ${e.message}\n${e.stack}`),
+        collected.pageErrors.map((e) => `${e.name}: ${e.message}\n${e.stack}`),
         'uncaught page errors'
       ).toEqual([])
       expect(

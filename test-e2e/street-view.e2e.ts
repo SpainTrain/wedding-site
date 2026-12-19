@@ -29,6 +29,6 @@ test('a failing Street View callable does not take the page down', async ({
     'aria-selected',
     'true'
   )
-  // (The fixture tolerates the callable's unhandled rejection only because
-  // this request was seen to fail; any other page error fails the test.)
+  // The hook catches the callable's failure and reports it to Rollbar, so no
+  // unhandled rejection reaches the page; the fixture fails the test if one does.
 })
