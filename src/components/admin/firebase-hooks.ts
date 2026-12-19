@@ -1,5 +1,4 @@
 import { extname } from 'path'
-import { v4 as uuidv4 } from 'uuid'
 import { z } from 'zod'
 import { isUndefined, omitBy } from 'lodash'
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage'
@@ -35,7 +34,7 @@ import {
 export const useUploadEventImage = () =>
   React.useCallback(async (file: File) => {
     const extension = extname(file.name)
-    const newFileName = `${uuidv4()}${extension}`
+    const newFileName = `${crypto.randomUUID()}${extension}`
 
     const eventsImageseRef = getEventsImagesRef()
     const storageRef = ref(eventsImageseRef, newFileName)
