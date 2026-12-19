@@ -142,12 +142,14 @@ export const EventFormDialog = ({
                 ...dataWithShuttle,
                 imageUrl: newImageUrl,
               }
-        editInfo === undefined
-          ? await createEventTableRecord(dataToSave)
-          : await updateEventTableRecord({
-              id: editInfo.id,
-              ...dataToSave,
-            })
+        if (editInfo === undefined) {
+          await createEventTableRecord(dataToSave)
+        } else {
+          await updateEventTableRecord({
+            id: editInfo.id,
+            ...dataToSave,
+          })
+        }
         handleClose()
         reset(editInfo === undefined ? undefined : data)
         setAlert({

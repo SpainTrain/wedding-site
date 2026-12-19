@@ -54,7 +54,7 @@ export const getFirebase = () => {
     const db = getFirestore(app)
     const storage = getStorage(app)
     return { auth, functions, db, storage }
-  } catch (e) {
+  } catch {
     return initFirebase()
   }
 }

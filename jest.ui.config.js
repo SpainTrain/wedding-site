@@ -10,20 +10,22 @@ module.exports = {
   testEnvironmentOptions: { customExportConditions: ['node', 'node-addons'] },
   testMatch: ['<rootDir>/src/**/*.ui.test.tsx'],
   setupFilesAfterEnv: ['<rootDir>/src/test-utils/ui-setup.ts'],
-  transform: { '^.+\\.tsx?$': 'ts-jest' },
-  globals: {
-    'ts-jest': {
-      isolatedModules: true,
-      tsconfig: {
-        jsx: 'react-jsx',
-        esModuleInterop: true,
-        target: 'es2019',
-        module: 'commonjs',
-        moduleResolution: 'node',
-        resolveJsonModule: true,
-        skipLibCheck: true,
+  transform: {
+    '^.+\\.tsx?$': [
+      'ts-jest',
+      {
+        isolatedModules: true,
+        tsconfig: {
+          jsx: 'react-jsx',
+          esModuleInterop: true,
+          target: 'es2019',
+          module: 'commonjs',
+          moduleResolution: 'node',
+          resolveJsonModule: true,
+          skipLibCheck: true,
+        },
       },
-    },
+    ],
   },
   testTimeout: 20000,
 }

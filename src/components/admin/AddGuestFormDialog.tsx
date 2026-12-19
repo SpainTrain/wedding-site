@@ -17,6 +17,8 @@ import { GuestRecordData } from '../../../functions/src/schemas'
 
 import { useAddGuestRecordToInvitee } from '../firebaseHooks'
 
+// Schema is only referenced via `typeof` in a type position.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const AddGuestFormData = GuestRecordData.pick({
   firstName: true,
   lastName: true,

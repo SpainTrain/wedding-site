@@ -29,18 +29,17 @@ for (const [prop, value] of [
     get: () => value,
   })
 }
-HTMLElement.prototype.getBoundingClientRect = () =>
-  ({
-    width: WIDTH,
-    height: HEIGHT,
-    top: 0,
-    left: 0,
-    right: WIDTH,
-    bottom: HEIGHT,
-    x: 0,
-    y: 0,
-    toJSON: () => ({}),
-  } as DOMRect)
+HTMLElement.prototype.getBoundingClientRect = () => ({
+  width: WIDTH,
+  height: HEIGHT,
+  top: 0,
+  left: 0,
+  right: WIDTH,
+  bottom: HEIGHT,
+  x: 0,
+  y: 0,
+  toJSON: () => ({}),
+})
 
 class ResizeObserverMock {
   constructor(private cb: ResizeObserverCallback) {}
@@ -52,7 +51,7 @@ class ResizeObserverMock {
           contentRect: { width: WIDTH, height: HEIGHT },
         } as unknown as ResizeObserverEntry,
       ],
-      this as unknown as ResizeObserver
+      this
     )
   }
   unobserve() {
@@ -62,7 +61,7 @@ class ResizeObserverMock {
     return undefined
   }
 }
-window.ResizeObserver = ResizeObserverMock as unknown as typeof ResizeObserver
+window.ResizeObserver = ResizeObserverMock
 
 // Pretend to be a desktop with a mouse so date pickers render the typeable
 // desktop variant instead of the read-only mobile dialog.
@@ -84,7 +83,7 @@ window.scrollTo = () => undefined
 // injected stylesheets when computing styles. Fall back to an empty style
 // declaration rather than crashing the grid's resize detection.
 const realGetComputedStyle = window.getComputedStyle.bind(window)
-window.getComputedStyle = ((el: Element, pseudo?: string | null) => {
+window.getComputedStyle = (el: Element, pseudo?: string | null) => {
   try {
     return realGetComputedStyle(el, pseudo)
   } catch {
@@ -93,7 +92,7 @@ window.getComputedStyle = ((el: Element, pseudo?: string | null) => {
         prop === 'getPropertyValue' ? () => '' : prop === 'position' ? '' : '',
     })
   }
-}) as typeof window.getComputedStyle
+}
 
 // Quiet the (expected) MUI X Pro trial-license banner, and noisy act()
 // warnings.

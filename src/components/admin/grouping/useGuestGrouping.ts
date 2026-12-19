@@ -49,6 +49,7 @@ const compareValues = (a: unknown, b: unknown): number => {
   if (a === undefined || a === null || a === '') return 1
   if (b === undefined || b === null || b === '') return -1
   if (typeof a === 'number' && typeof b === 'number') return a - b
+  // eslint-disable-next-line @typescript-eslint/no-base-to-string -- values are grid cell primitives
   return String(a).localeCompare(String(b), undefined, { numeric: true })
 }
 
@@ -186,7 +187,10 @@ export const useGuestGrouping = <T extends GroupableRow>({
   // The invitee is the group header, so its column is redundant when grouped.
   const columnVisibilityModel = useMemo<Record<string, boolean>>(
     () =>
-      isGrouped ? { inviteeName: false } : ({} as Record<string, boolean>),
+      isGrouped
+        ? { inviteeName: false }
+        : // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- needed: `{}` would infer `{ inviteeName?: undefined }`
+          ({} as Record<string, boolean>),
     [isGrouped]
   )
 

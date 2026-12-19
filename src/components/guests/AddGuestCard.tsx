@@ -14,6 +14,8 @@ import { AsYouType, isValidPhoneNumber } from 'libphonenumber-js'
 import { useAddGuestRecordToInvitee } from '../firebaseHooks'
 import { GuestRecordData } from '../../../functions/src/schemas'
 
+// Schema is only referenced via `typeof` in a type position.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const AddGuestFormData = GuestRecordData.pick({
   firstName: true,
   lastName: true,
