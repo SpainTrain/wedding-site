@@ -38,7 +38,7 @@
     "calendar-link": "2.12.0",
     "common-tags": "1.8.2",
     "date-fns": "2.30.0",
-    "firebase": "12.19.0",
+    "firebase": "13.5.1",
     "gravatar": "1.8.2",
     "libphonenumber-js": "1.13.19",
     "lodash": "4.18.1",
@@ -55,7 +55,7 @@
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
-    "@firebase/rules-unit-testing": "5.0.2",
+    "@firebase/rules-unit-testing": "6.0.0",
     "@playwright/test": "^1.66.1",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "6.9.1",
