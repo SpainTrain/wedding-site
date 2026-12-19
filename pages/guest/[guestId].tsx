@@ -88,9 +88,14 @@ const InviteeGuestView = () => {
 
   // For Rollbar/FS/etc. - The User
   useRollbarPerson(user ?? {})
-  if (typeof window !== 'undefined' && user !== null) {
-    FullStory('setIdentity', { uid: user.id, properties: user })
-  }
+  const userId = user?.id
+  useEffect(() => {
+    if (user !== null && userId !== undefined) {
+      FullStory('setIdentity', { uid: userId, properties: user })
+    }
+    // keyed on the id: identify once per user, not on every token refresh
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId])
 
   // Get the data
   const { guestId } = router.query

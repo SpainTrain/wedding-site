@@ -1,7 +1,6 @@
 import { z } from 'zod'
 import { ActionCodeSettings, sendSignInLinkToEmail } from 'firebase/auth'
-import { useEffect, useState } from 'react'
-import { useRouter } from 'next/router'
+import { useState } from 'react'
 import { useRollbar } from '@rollbar/react'
 
 import { getFirebase } from '../config'
@@ -24,20 +23,10 @@ export const useEmailSignInLink = () => {
     z.infer<typeof EmailSignInError> | undefined
   >()
 
-  // Check is already logged in
-  const router = useRouter()
-  const auth = getAuth()
-
+  // Already-logged-in redirects live in useRedirectIfLoggedIn, which waits for
+  // auth to settle (including any in-flight email-link sign-in).
   // Rollbar!
   const rollbar = useRollbar()
-
-  useEffect(() => {
-    if (auth.currentUser !== null) {
-      router.push(getActionCodeSettings().url).catch((e) => {
-        console.error(e)
-      })
-    }
-  })
 
   const emailSignInLink = async (email: string) => {
     try {

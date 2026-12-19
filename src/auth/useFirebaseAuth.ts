@@ -1,14 +1,10 @@
 import { z } from 'zod'
-import { useCallback, useEffect, useState } from 'react'
-import {
-  isSignInWithEmailLink,
-  signInWithEmailLink,
-  signOut,
-  User,
-} from 'firebase/auth'
+import { useEffect, useState } from 'react'
+import { onAuthStateChanged, signOut, User } from 'firebase/auth'
 
 import { getFirebase } from '../config'
 import { AppUser, Claims } from './authSchemas'
+import { completeEmailLinkSignIn, isEmailLinkUrl } from './emailLinkCompletion'
 
 const getAuth = () => getFirebase().auth
 
@@ -48,52 +44,60 @@ export const useFirebaseAuth = () => {
     })
   }
 
-  const authStateChangedAsync = async (userToken: User | null) => {
-    if (userToken === null) {
-      setUser(null)
-      setLoading(false)
-    } else {
+  useEffect(() => {
+    // Effects can run more than once (StrictMode); `cancelled` makes the
+    // abandoned run inert, and the email-link completion is shared (see
+    // emailLinkCompletion.ts) so the single-use code is only spent once.
+    let cancelled = false
+    let latest = 0
+
+    // While an email-link sign-in is in flight, the initial `null` auth state
+    // is not "signed out", just "not yet": keep loading until it settles.
+    let linkInFlight = isEmailLinkUrl(auth, window.location.href)
+
+    const authStateChangedAsync = async (userToken: User | null) => {
+      const seq = ++latest
+      if (userToken === null) {
+        if (linkInFlight) return
+        setUser(null)
+        setLoading(false)
+        return
+      }
       setLoading(true)
-      setUser(await mapUserData(userToken))
+      const mapped = await mapUserData(userToken)
+      if (cancelled || seq !== latest) return
+      setUser(mapped)
       setLoading(false)
     }
-  }
 
-  const authStateChanged = useCallback((userToken: User | null) => {
-    authStateChangedAsync(userToken).catch((e) => {
-      console.error(e)
+    const cancelAuthListener = onAuthStateChanged(auth, (userToken) => {
+      authStateChangedAsync(userToken).catch((e) => {
+        console.error(e)
+      })
     })
-  }, [])
 
-  useEffect(() => {
-    const cancelAuthListener = auth.onAuthStateChanged(authStateChanged)
-
-    if (isSignInWithEmailLink(auth, window.location.href)) {
-      const email = z
-        .string()
-        .email()
-        .parse(
-          window.localStorage.getItem('emailForSignIn') ??
-            window.prompt('Please provide your email for confirmation')
-        )
-      setLoading(true)
-      signInWithEmailLink(auth, email, window.location.href)
-        .then(async ({ user }) => {
-          setLoading(true)
-          const userData = await mapUserData(user)
-          setUser(userData)
-        })
+    if (linkInFlight) {
+      void completeEmailLinkSignIn(auth, window.location.href)
         .catch((e) => {
           console.error(e)
-          setUser(null)
         })
-        .finally(() => {
-          setLoading(false)
+        .then(() => {
+          linkInFlight = false
+          if (cancelled) return
+          // Success: the auth listener delivers the user. Failure (or no
+          // user): settle as signed out so redirects can proceed.
+          if (auth.currentUser === null) {
+            setUser(null)
+            setLoading(false)
+          }
         })
     }
 
-    return () => cancelAuthListener()
-  }, [auth, authStateChanged])
+    return () => {
+      cancelled = true
+      cancelAuthListener()
+    }
+  }, [auth])
 
   return { user, logout, authLoading }
 }

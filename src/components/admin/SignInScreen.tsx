@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { useRouter } from 'next/router'
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth'
 import { useRollbar } from '@rollbar/react'
 import Alert from '@mui/material/Alert'
@@ -16,12 +15,10 @@ const IGNORED_ERROR_CODES = [
 ]
 
 type Props = {
-  signInSuccessUrl: string
   heading: string
 }
 
-export const SignInScreen = ({ signInSuccessUrl, heading }: Props) => {
-  const router = useRouter()
+export const SignInScreen = ({ heading }: Props) => {
   const rollbar = useRollbar()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -39,10 +36,8 @@ export const SignInScreen = ({ signInSuccessUrl, heading }: Props) => {
     setError(null)
     try {
       await signInWithPopup(getFirebase().auth, new GoogleAuthProvider())
-      // useRedirectIfLoggedIn may already have navigated; don't push twice.
-      if (window.location.pathname !== signInSuccessUrl) {
-        await router.push(signInSuccessUrl)
-      }
+      // No navigation here: the page's useRedirectIfLoggedIn does it once auth
+      // has settled. A second push raced it ("Abort fetching component").
     } catch (err) {
       const code = (err as { code?: string } | null)?.code
       if (code && IGNORED_ERROR_CODES.includes(code)) {
