@@ -44,3 +44,7 @@ yarn-error.log*
 /.next-smoke/
 /test-results/
 /playwright-report/
+
+# Playwright authenticated e2e
+/.next-e2e/
+/.next-e2e-dev/
