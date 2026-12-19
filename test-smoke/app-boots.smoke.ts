@@ -60,7 +60,9 @@ test('/admin/login renders the FirebaseUI sign-in', async ({ page }) => {
   await expect(page).toHaveTitle('Login')
   await expect(page.getByRole('heading', { name: 'Admin Login' })).toBeVisible()
   // FirebaseUI widget mounted and rendered its Google button
-  await expect(page.locator('.firebaseui-idp-google')).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: /sign in with google/i })
+  ).toBeVisible()
   await expect(page.getByText(/sign in with google/i)).toBeVisible()
 })
 

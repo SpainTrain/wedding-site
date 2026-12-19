@@ -39,11 +39,7 @@ const Home: NextPage = () => {
               <Avatar sx={{ m: 1, bgcolor: 'secondary.main' }}>
                 <LockOutlinedIcon />
               </Avatar>
-              <SignInScreen
-                heading="Admin Login"
-                signInSuccessUrl="/admin"
-                onlyGoogle
-              />
+              <SignInScreen heading="Admin Login" signInSuccessUrl="/admin" />
             </Box>
           </Paper>
         </Container>
