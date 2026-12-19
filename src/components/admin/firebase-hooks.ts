@@ -1,7 +1,6 @@
 import { extname } from 'path'
 import { z } from 'zod'
 import { isUndefined, omitBy } from 'lodash'
-import { getDownloadURL, ref, uploadBytes } from 'firebase/storage'
 import React from 'react'
 import {
   addDoc,
@@ -24,11 +23,11 @@ import {
   getDB,
   getEventCollection,
   getEventDoc,
-  getEventsImagesRef,
   getGuestCollection,
   getGuestDoc,
   getInviteeDoc,
 } from '../../../src'
+import { getEventsImagesRef } from '../../firebaseStorage'
 
 // STORAGE
 export const useUploadEventImage = () =>
@@ -36,7 +35,10 @@ export const useUploadEventImage = () =>
     const extension = extname(file.name)
     const newFileName = `${crypto.randomUUID()}${extension}`
 
-    const eventsImageseRef = getEventsImagesRef()
+    const { getDownloadURL, ref, uploadBytes } = await import(
+      'firebase/storage'
+    )
+    const eventsImageseRef = await getEventsImagesRef()
     const storageRef = ref(eventsImageseRef, newFileName)
     const snapshot = await uploadBytes(storageRef, file)
     return await getDownloadURL(snapshot.ref)
