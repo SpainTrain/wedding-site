@@ -1,0 +1,50 @@
+[tools]
+node = "24"
+# The Firebase emulators (firebase-tools 16) need a JVM 25+. CI uses temurin 25.
+java = "temurin-25"
+
+# Deploys are intentionally not tasks here. Functions are a one-time manual
+# gen1 -> gen2 migration; see functions/README.md before deploying anything.
+
+[tasks.setup]
+description = "Install root and functions/ dependencies"
+run = ["npm ci", "npm --prefix functions ci"]
+
+[tasks.lint]
+description = "Lint root and functions/"
+run = ["npm run lint", "npm --prefix functions run lint"]
+
+[tasks.build]
+description = "Build root (next build) and functions/"
+run = ["npm run build", "npm --prefix functions run build"]
+
+[tasks.test]
+description = "Firestore-emulator jest, UI jest, and functions/ jest"
+run = [
+  "npm test",
+  "npm run test:ui",
+  "npm --prefix functions test",
+]
+
+[tasks."test:ui"]
+description = "UI jest suite (no emulator)"
+run = "npm run test:ui"
+
+[tasks."test:smoke"]
+description = "Playwright smoke test against the production build"
+run = "npm run test:smoke"
+
+[tasks."test:e2e"]
+description = "Authenticated Playwright e2e against Auth/Firestore/Storage emulators"
+run = "npm run test:e2e"
+# Both `test` and `test:e2e` start an emulator on port 8080. mise runs
+# dependencies in parallel, so make e2e wait for test when both are requested.
+wait_for = ["test"]
+
+[tasks.check]
+description = "Everything CI checks: lint, build, tests, smoke, e2e"
+depends = ["lint", "build", "test", "test:smoke", "test:e2e"]
+
+[tasks.dev]
+description = "Next.js dev server plus Firebase emulators"
+run = "npm run dev"
