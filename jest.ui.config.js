@@ -4,7 +4,7 @@
  * The default jest.config.js (node + emulators) ignores *.ui.test.tsx.
  */
 module.exports = {
-  testEnvironment: 'jsdom',
+  testEnvironment: '<rootDir>/jest.ui.env.js',
   // jsdom defaults to the "browser" export condition, which resolves ESM-only
   // builds (firebase) that jest can't load. Use the node/CJS builds.
   testEnvironmentOptions: { customExportConditions: ['node', 'node-addons'] },
