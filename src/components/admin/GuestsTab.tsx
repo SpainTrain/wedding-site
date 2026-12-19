@@ -57,6 +57,8 @@ import {
 } from './grouping'
 
 type InviteeRecordType = z.infer<typeof InviteeRecord>
+// Schema is only referenced via `typeof` in a type position.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const GuestGridRow = GuestRecord.extend({
   inviteeName: InviteeRecord.shape.name,
   inviteeRsvp: InviteeRecord.shape.overallRsvp,
@@ -375,7 +377,7 @@ export const GuestsTab = ({
           loading={loading}
           density="compact"
           editMode="row"
-          rows={grouping.rows as GuestGridRowOrHeader[]}
+          rows={grouping.rows}
           columns={guestColumnsWithGroupHeader}
           showToolbar
           slots={{ toolbar: CustomToolbar }}

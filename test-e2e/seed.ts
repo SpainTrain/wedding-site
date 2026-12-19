@@ -191,7 +191,10 @@ export const seedAll = async () => {
     for (const [id, data] of Object.entries(docs)) {
       // Fail loudly if the seed drifts from the app's own schema
       schema.parse(data)
-      await db.collection(collName).doc(id).set(data)
+      await db
+        .collection(collName)
+        .doc(id)
+        .set(data as Record<string, unknown>)
     }
   }
 

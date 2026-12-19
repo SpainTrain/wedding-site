@@ -34,10 +34,6 @@ export const useAdminTabQsNav = (router: NextRouter) => {
     navState,
     navigateToTab,
     tabs: AdminNavState.options,
-  } as {
-    navState: z.infer<typeof AdminNavState>
-    navigateToTab: (navState: z.infer<typeof AdminNavState>) => void
-    tabs: typeof AdminNavState.options
   }
 }
 
@@ -68,9 +64,5 @@ export const useGuestTabQsNav = (router: NextRouter) => {
     navState,
     navigateToTab,
     tabs: GuestNavState.options,
-  } as {
-    navState: z.infer<typeof GuestNavState>
-    navigateToTab: (navState: z.infer<typeof GuestNavState>) => void
-    tabs: typeof GuestNavState.options
   }
 }
