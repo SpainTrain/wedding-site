@@ -1,6 +1,22 @@
 import { z } from 'zod'
 
 /**
+ * zod 3.17.9's exact `.email()` regex (zod@3.17.9/lib/types.js). zod 4's
+ * `z.email()` is stricter (rejects e.g. `josé@example.com` and
+ * `"quoted"@example.com`), and stored 2022 Firestore data was validated by
+ * this one, so a stricter check would make full parses of existing records
+ * (and sign-in for those guests) throw. Use this everywhere an email is
+ * validated.
+ */
+/* eslint-disable no-useless-escape -- verbatim zod 3.17.9 regex */
+export const LEGACY_EMAIL_REGEX =
+  /^(([^<>()[\]\.,;:\s@\"]+(\.[^<>()[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i
+/* eslint-enable no-useless-escape */
+export const legacyEmail = z
+  .string()
+  .regex(LEGACY_EMAIL_REGEX, { message: 'Invalid email address' })
+
+/**
  * Builds the schema used for PARTIAL writes (Firestore updates, `toFirestore`).
  *
  * zod 4 applies `.default()` values inside `.partial()` / `.optional()`, so a
@@ -73,7 +89,7 @@ export const LodgingBooking = z.object({
 export const InviteeRecordData = z.object({
   name: z.string(),
   addressee: z.string(),
-  email: z.email(),
+  email: legacyEmail,
   mobile: z.string(),
   street: z.string(),
   unit: z.string().optional(),
@@ -107,7 +123,7 @@ export const VaxReqDisposition = z.enum([
 export const GuestRecordData = z.object({
   firstName: z.string(),
   lastName: z.string(),
-  email: z.email(),
+  email: legacyEmail,
   mobile: z.string(),
   inviteeId: z.string().min(1),
   eventsInvited: z.array(z.string().min(1)).optional(),

@@ -2,6 +2,7 @@ import { z, ZodError } from 'zod'
 
 import {
   EventRecord,
+  legacyEmail,
   EventRecordData,
   GuestRecord,
   GuestRecordData,
@@ -204,7 +205,7 @@ describe('InviteeRecordData', () => {
     expect(err.issues).toHaveLength(1)
     expect(err.issues[0]).toMatchObject({
       code: 'invalid_format',
-      format: 'email',
+      format: 'regex',
       path: ['email'],
       message: 'Invalid email address',
     })
@@ -473,5 +474,38 @@ describe('parse / safeParse API surface', () => {
         'Invalid input: expected object, received undefined'
       )
     }
+  })
+})
+
+describe('email / url acceptance (characterization of zod 3.17.9)', () => {
+  // Results below were produced by zod 3.17.9's z.string().email()
+  const emailCases: Array<[string, boolean]> = [
+    ['josé@example.com', true],
+    ['"quoted"@example.com', true],
+    ['user@localhost', false],
+    ['name@example.c', false],
+    ['trailing.@example.com', false],
+    ["o'brien@example.com", true],
+    ['first.last+tag@sub.example.co.uk', true],
+    ['UPPER@EXAMPLE.COM', true],
+  ]
+  it.each(emailCases)('legacyEmail %s -> %s', (email, ok) => {
+    expect(legacyEmail.safeParse(email).success).toBe(ok)
+    expect(InviteeRecordData.shape.email.safeParse(email).success).toBe(ok)
+    expect(GuestRecordData.shape.email.safeParse(email).success).toBe(ok)
+  })
+
+  const urlCases: Array<[string, boolean]> = [
+    ['https://example.com/a.png', true],
+    ['http://localhost:3000', true],
+    ['mailto:a@example.com', true],
+    ['example.com', false],
+    [
+      'https://firebasestorage.googleapis.com/v0/b/x.appspot.com/o/a%20b.png?alt=media',
+      true,
+    ],
+  ]
+  it.each(urlCases)('z.url() %s -> %s', (url, ok) => {
+    expect(z.url().safeParse(url).success).toBe(ok)
   })
 })

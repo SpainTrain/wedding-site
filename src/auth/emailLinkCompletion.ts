@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { legacyEmail } from '../../functions/src/schemas'
 import {
   Auth,
   isSignInWithEmailLink,
@@ -31,12 +31,10 @@ export const isEmailLinkUrl = (auth: Auth, href: string) =>
   isSignInWithEmailLink(auth, href)
 
 const getEmail = () =>
-  z
-    .email()
-    .parse(
-      window.localStorage.getItem('emailForSignIn') ??
-        window.prompt('Please provide your email for confirmation')
-    )
+  legacyEmail.parse(
+    window.localStorage.getItem('emailForSignIn') ??
+      window.prompt('Please provide your email for confirmation')
+  )
 
 /** Completes the sign-in at most once per link URL (prompting at most once) */
 export const completeEmailLinkSignIn = (
