@@ -93,6 +93,6 @@
     "prettier": "2.7.1",
     "ts-jest": "28.0.8",
     "typescript": "5.5.4",
-    "typesync": "0.12.2"
+    "typesync": "0.15.0"
   }
 }
