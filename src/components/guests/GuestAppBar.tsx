@@ -72,7 +72,7 @@ export const GuestAppBar = <TPage extends string>({
   )
 
   const handleTabNav = React.useCallback(
-    (event, page: TPage) => {
+    (_event: React.SyntheticEvent, page: TPage) => {
       handleNav(page)
     },
     [handleNav]
