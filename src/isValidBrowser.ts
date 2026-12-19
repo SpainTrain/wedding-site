@@ -31,6 +31,6 @@ export const useIsValidBrowser = (): IsValidBrowserReturn =>
       isValidBrowser,
       platformType: browser.getPlatformType(),
       browserName: browser.getBrowserName(),
-      browserVersion: browser.getBrowserVersion(),
+      browserVersion: browser.getBrowserVersion() ?? '',
     }
   }, [])
