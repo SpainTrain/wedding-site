@@ -1,10 +1,8 @@
 import { once } from 'lodash'
 import * as z from 'zod'
-import { initializeApp, FirebaseOptions, getApp } from 'firebase/app'
+import { initializeApp, FirebaseOptions, getApp, getApps } from 'firebase/app'
 import { getAuth, connectAuthEmulator } from 'firebase/auth'
 import { getFirestore, connectFirestoreEmulator } from 'firebase/firestore'
-import { getFunctions, connectFunctionsEmulator } from 'firebase/functions'
-import { getStorage, connectStorageEmulator } from 'firebase/storage'
 
 const FirebaseConfig = z.object({
   apiKey: z.string(),
@@ -26,35 +24,44 @@ const firebaseConfig: FirebaseOptions = FirebaseConfig.parse({
   measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
 })
 
+// Functions and Storage are deliberately NOT initialized here: they live in
+// src/functions.ts and src/firebaseStorage.ts so their SDKs stay out of the
+// shared chunk. Both obtain the app via getFirebaseApp().
 const initFirebase = once(() => {
   console.log('Initializing firebase')
 
   const app = initializeApp(firebaseConfig)
   const auth = getAuth(app)
-  const functions = getFunctions(app)
   const db = getFirestore(app)
-  const storage = getStorage(app)
 
   if (process.env.NEXT_PUBLIC_FIREBASE_USE_EMULATOR === 'true') {
     console.log('Attching firebase emulators')
 
     connectFirestoreEmulator(db, 'localhost', 8080)
     connectAuthEmulator(auth, 'http://localhost:9299')
-    connectFunctionsEmulator(functions, 'localhost', 5001)
-    connectStorageEmulator(storage, 'localhost', 9199)
   }
-  return { auth, functions, db, storage }
+  return { app, auth, db }
 })
+
+/** The single shared FirebaseApp, initializing it (and auth/firestore) if needed. */
+export const getFirebaseApp = () => {
+  if (getApps().length > 0) {
+    return getApp()
+  }
+  return initFirebase().app
+}
 
 export const getFirebase = () => {
   try {
     const app = getApp()
     const auth = getAuth(app)
-    const functions = getFunctions(app)
     const db = getFirestore(app)
-    const storage = getStorage(app)
-    return { auth, functions, db, storage }
+    return { auth, db }
   } catch {
-    return initFirebase()
+    const { auth, db } = initFirebase()
+    return { auth, db }
   }
 }
+
+export const isFirebaseEmulatorEnabled = () =>
+  process.env.NEXT_PUBLIC_FIREBASE_USE_EMULATOR === 'true'

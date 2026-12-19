@@ -14,13 +14,16 @@ const mockCallable = jest.fn<Promise<unknown>, unknown[]>()
 const mockRollbar = { error: jest.fn() }
 
 jest.mock('firebase/functions', () => ({
+  getFunctions: () => ({}),
+  connectFunctionsEmulator: jest.fn(),
   httpsCallable:
     () =>
     (...args: unknown[]) =>
       mockCallable(...args),
 }))
 jest.mock('../config', () => ({
-  getFirebase: () => ({ functions: {} }),
+  getFirebaseApp: () => ({}),
+  isFirebaseEmulatorEnabled: () => false,
 }))
 jest.mock('@rollbar/react', () => ({
   useRollbar: () => mockRollbar,
