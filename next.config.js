@@ -1,6 +1,10 @@
 /** @type {import('next').NextConfig} */
 module.exports = {
   reactStrictMode: true,
+  // Linting is `npm run lint` (flat-config ESLint CLI, run in CI). Next's own
+  // build-time lint step doesn't understand flat config (warns that the Next.js
+  // plugin wasn't detected) and would just double-lint.
+  eslint: { ignoreDuringBuilds: true },
   // @mui/x-date-pickers 8 ships ESM (.mjs) that imports directory paths from
   // @mui/material 5 (which has no `exports` map). Node's native ESM loader
   // can't resolve those when the packages are left external during

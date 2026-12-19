@@ -11,7 +11,7 @@ const compat = new FlatCompat({ baseDirectory: import.meta.dirname })
 export default tseslint.config(
   {
     ignores: [
-      '.next/**',
+      '.next*/**', // build output (incl. .next-smoke from test:smoke)
       'coverage/**',
       'functions/**', // has its own eslint.config.mjs
       'next-env.d.ts',
