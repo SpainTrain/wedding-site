@@ -11,8 +11,8 @@ import {
   List,
   ListItem,
   ListItemAvatar,
+  ListItemButton,
   ListItemText,
-  MenuItem,
   Typography,
   useTheme,
 } from '@mui/material'
@@ -117,7 +117,7 @@ export const AddGuestsStep = ({
                 </ListItem>
               ))}
               {renderIf(canAddMoreGuests)(() => (
-                <MenuItem onClick={showAddGuest}>
+                <ListItemButton onClick={showAddGuest}>
                   <ListItemAvatar>
                     <Avatar
                       sx={{ backgroundColor: theme.palette.primary.main }}
@@ -126,7 +126,7 @@ export const AddGuestsStep = ({
                     </Avatar>
                   </ListItemAvatar>
                   <ListItemText primary="Add Guest" />
-                </MenuItem>
+                </ListItemButton>
               ))}
             </List>
           </CardContent>

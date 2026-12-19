@@ -16,7 +16,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
-import { CheckCircleOutline as CheckCircleOutlineIcon } from '@mui/icons-material'
+import { CheckCircleOutlineOutlined as CheckCircleOutlineIcon } from '@mui/icons-material'
 
 import { FoodDisposition } from '../../../functions/src/schemas'
 import {
@@ -126,7 +126,7 @@ export const ChooseFoodCard = ({
               }
               slotProps={{
                 primary: {
-                  fontWeight: vegSelected ? 'bold' : 'normal',
+                  sx: { fontWeight: vegSelected ? 'bold' : 'normal' },
                 },
 
                 secondary: {
@@ -150,7 +150,7 @@ export const ChooseFoodCard = ({
               }
               slotProps={{
                 primary: {
-                  fontWeight: seafoodSelected ? 'bold' : 'normal',
+                  sx: { fontWeight: seafoodSelected ? 'bold' : 'normal' },
                 },
               }}
             />
@@ -177,7 +177,7 @@ export const ChooseFoodCard = ({
               }
               slotProps={{
                 primary: {
-                  fontWeight: meatSelected ? 'bold' : 'normal',
+                  sx: { fontWeight: meatSelected ? 'bold' : 'normal' },
                 },
 
                 secondary: {

@@ -28,8 +28,7 @@ import {
   Celebration as CelebrationIcon,
 } from '@mui/icons-material'
 import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers'
-// v8's AdapterDateFns needs date-fns 3+; the V2 adapter works with our date-fns 2
-import { AdapterDateFns as AdapterDateFnsV2 } from '@mui/x-date-pickers/AdapterDateFnsV2'
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
 import { useForm, Controller, SubmitHandler } from 'react-hook-form'
 import { DateTime } from 'luxon'
 
@@ -161,7 +160,7 @@ export const BookLodgingCard = ({
         {/* promise must go to onSubmit for this to work... */}
         {/* eslint-disable-next-line @typescript-eslint/no-misused-promises */}
         <form autoComplete="off" onSubmit={handleSubmit(onSubmit)}>
-          <LocalizationProvider dateAdapter={AdapterDateFnsV2}>
+          <LocalizationProvider dateAdapter={AdapterDateFns}>
             <Grid
               container
               spacing={2}
