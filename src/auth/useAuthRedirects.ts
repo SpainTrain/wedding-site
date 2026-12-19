@@ -1,30 +1,36 @@
 import { useRouter } from 'next/router'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { useAuth } from './useAuth'
 
-export const useRedirectIfNotAuthenticated = (redirectUri: string) => {
+/**
+ * Pushes to `redirectUri` once auth has settled and `shouldRedirect` holds,
+ * at most once per (redirectUri, shouldRedirect) transition.
+ */
+const useRedirectWhenSettled = (
+  redirectUri: string,
+  shouldRedirect: (user: ReturnType<typeof useAuth>['user']) => boolean
+) => {
   const router = useRouter()
   const { authLoading, user } = useAuth()
+  const redirectedTo = useRef<string | null>(null)
+  const should = shouldRedirect(user)
 
   useEffect(() => {
-    if (!authLoading && user === null) {
-      router.push(redirectUri).catch((e) => {
-        console.error(e)
-      })
+    if (authLoading || !should) {
+      redirectedTo.current = null
+      return
     }
-  }, [authLoading, redirectUri, router, user])
+    if (redirectedTo.current === redirectUri) return
+    redirectedTo.current = redirectUri
+    router.push(redirectUri).catch((e) => {
+      console.error(e)
+    })
+  }, [authLoading, redirectUri, router, should])
 }
 
-export const useRedirectIfLoggedIn = (redirectUri: string) => {
-  const router = useRouter()
-  const { authLoading, user } = useAuth()
+export const useRedirectIfNotAuthenticated = (redirectUri: string) =>
+  useRedirectWhenSettled(redirectUri, (user) => user === null)
 
-  useEffect(() => {
-    if (!authLoading && user !== null) {
-      router.push(redirectUri).catch((e) => {
-        console.error(e)
-      })
-    }
-  }, [authLoading, redirectUri, router, user])
-}
+export const useRedirectIfLoggedIn = (redirectUri: string) =>
+  useRedirectWhenSettled(redirectUri, (user) => user !== null)

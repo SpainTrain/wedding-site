@@ -24,16 +24,7 @@ const isLocal = (url: string) =>
 export const KNOWN_CONSOLE_ERRORS: ReadonlyArray<{
   pattern: RegExp
   why: string
-}> = [
-  {
-    // Pre-existing on main. The guest login page and /guest redirect to each
-    // other while auth state settles (see the PR description); when one
-    // client-side navigation supersedes another, Next logs this. Harmless on
-    // its own.
-    pattern: /^Error: Abort fetching component for route:/,
-    why: 'Next router: a navigation superseded by a newer one during login',
-  },
-]
+}> = []
 
 // Aborted third-party requests (fonts, FullStory, ...) and the Functions
 // emulator being off show up as console errors; they're expected here

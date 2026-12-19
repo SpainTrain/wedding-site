@@ -35,10 +35,8 @@ const e2eEnv = {
 //    deterministic mode and tests the shipped (minified) bundle.
 //  - dev: `next dev`. Only the specs that need development behaviour run
 //    here: React's StrictMode effect double-invocation and React's dev-only
-//    warnings ("Warning: ...") only exist in dev. NOTE: on current main, the
-//    guest email-link login hits an infinite /guest <-> /guest/login redirect
-//    loop in roughly 1 of 10 dev-mode logins (a pre-existing race, see the PR
-//    description), so this project retries.
+//    warnings ("Warning: ...") only exist in dev. No retries in either mode:
+//    a flaky pass is a failure.
 const mode = process.env.E2E_MODE === 'dev' ? 'dev' : 'prod'
 
 const modes = {
@@ -52,7 +50,7 @@ const modes = {
     command: `npx next dev -p ${PORT}`,
     project: {
       name: 'dev',
-      retries: 2,
+      retries: 0,
       testMatch: [
         '**/admin.e2e.ts',
         '**/street-view.e2e.ts',

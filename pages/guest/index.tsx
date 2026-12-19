@@ -1,4 +1,4 @@
-import { cond, sample, size } from 'lodash'
+import { sample, size } from 'lodash'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 
 import type { NextPage } from 'next'
@@ -47,27 +47,23 @@ const GuestHome: NextPage = () => {
     setOverallLoading(false)
   }, [zeroCaseError])
 
-  // Guests found handler
-  const handleGuestsFound = useCallback(() => {
-    const guest = sample(guestRecords)
-    if (guest === undefined) {
+  // Redirect to the (randomly chosen) guest record once, when the matched
+  // guest records have loaded. Keyed on the chosen id, not on the records
+  // array identity (which changes on every snapshot), so it fires at most once.
+  const [chosenGuestId, setChosenGuestId] = useState<string | undefined>()
+  useEffect(() => {
+    if (guestsLoading || user === null) return
+    if (size(guestRecords) === 0) {
       handleNoGuestFound()
     } else {
-      router.push(`/guest/${guest.id}`).catch((err) => console.error(err))
+      setChosenGuestId((prev) => prev ?? sample(guestRecords)?.id)
     }
-  }, [guestRecords, handleNoGuestFound, router])
-
-  // Handle redirection based on guest records that match user
-  useEffect(
-    () =>
-      cond([
-        [() => guestsLoading, () => void 0],
-        [() => size(guestRecords) === 0, () => handleNoGuestFound()],
-        [() => size(guestRecords) >= 1, () => handleGuestsFound()],
-        [() => true, () => console.log('Condition should be impossible')],
-      ])(),
-    [guestRecords, guestsLoading, handleGuestsFound, handleNoGuestFound]
-  )
+  }, [guestRecords, guestsLoading, handleNoGuestFound, user])
+  useEffect(() => {
+    if (chosenGuestId === undefined) return
+    router.push(`/guest/${chosenGuestId}`).catch((err) => console.error(err))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- router identity must not retrigger
+  }, [chosenGuestId])
 
   // Shouldn't actually be called on this page, but here in case
   const onChangeGuest = useCallback(
