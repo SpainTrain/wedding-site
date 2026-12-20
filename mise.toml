@@ -1,5 +1,5 @@
 [tools]
-node = "24"
+node = "26"
 # The Firebase emulators (firebase-tools 16) need a JVM 25+. CI uses temurin 25.
 java = "temurin-25"
 
